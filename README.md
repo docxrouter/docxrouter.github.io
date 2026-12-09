@@ -1,0 +1,92 @@
+# DocXRouter 主页站点（GitHub Pages）
+
+DocXRouter 的产品主页，纯静态：一个 `index.html` + 一份手写 CSS + 一份原生 JS，**没有构建步骤、没有运行时依赖**，直接推送即可由 GitHub Pages 托管。
+
+内容来自 `docxrouter`（Next.js 站点）的落地页：统一 parse 接口、四个已接入模型的矩阵、高难度元素对照、八类场景与路由架构。设计与品牌沿用同一套令牌（纸面白 / 冷调墨色 / 单一主蓝 `#1668E3`、宋体展示标题、IBM Plex 等宽眉题）。
+
+## 目录
+
+```
+docxrouter-pages/
+├── index.html                 主页（全部内容）
+├── 404.html                   404 页（样式内联，任意路径深度都能正常渲染）
+├── .nojekyll                  关闭 Jekyll，保证下划线开头的文件也能发布
+├── assets/
+│   ├── css/site.css           站点样式（令牌、文档纸张、代码面板、响应式）
+│   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场
+│   ├── fonts/                 按本站字符子集化的宋体 + IBM Plex latin 子集
+│   └── img/logo.svg           品牌标记
+└── scripts/build-fonts.mjs    字体子集构建（改文案后重跑）
+```
+
+## 本地预览
+
+任选一种，不需要安装依赖：
+
+```bash
+# Python
+python -m http.server 8848
+
+# 或 Node
+npx serve .
+```
+
+打开 `http://127.0.0.1:8848/`。
+
+## 字体子集
+
+展示标题使用的宋体是按**本站实际出现的字符**子集化的，两套字重合计约 210 KB。改动文案后重新生成，否则新出现的汉字会回退到系统字体：
+
+```bash
+node scripts/build-fonts.mjs
+```
+
+脚本默认读取同级目录 `../docxrouter` 的 `node_modules`（`@fontsource/noto-serif-sc` 与 `subset-font`）。目录不同则指定：
+
+```bash
+DOCXROUTER_SRC=/path/to/docxrouter node scripts/build-fonts.mjs
+```
+
+## 部署到 GitHub Pages
+
+目标仓库：`https://github.com/docxrouter/docxroute.github.io.git`
+
+```bash
+git init
+git add -A
+git commit -m "feat: DocXRouter 主页静态站"
+git branch -M main
+git remote add origin https://github.com/docxrouter/docxroute.github.io.git
+git push -u origin main
+```
+
+推送后在仓库 **Settings → Pages** 把 Source 设为 *Deploy from a branch*，分支 `main`、目录 `/ (root)`，保存后一两分钟即可访问：
+
+- 组织站点（仓库名为 `docxrouter.github.io` 时）：`https://docxrouter.github.io/`
+- 当前仓库名 `docxroute.github.io` 属于项目站点：`https://docxrouter.github.io/docxroute.github.io/`
+
+站内链接、样式与字体全部使用**相对路径**，因此放在根域名或子路径下都能正常加载；只有 `404.html` 的返回首页按钮写死了上述项目站点地址，若改用自定义域名请一并修改。
+
+### 自定义域名
+
+在仓库根目录新增 `CNAME` 文件，内容为域名（如 `docxrouter.example.com`），并在 DNS 里添加指向 `docxrouter.github.io` 的 CNAME 记录，随后在 Settings → Pages 勾选 Enforce HTTPS。
+
+## 维护点
+
+| 想改什么 | 改哪里 |
+| --- | --- |
+| 首屏文案、数字、按钮 | `index.html` 的 `.hero` 区块 |
+| 控制台里的模型名称/大小/备注 | `assets/js/site.js` 顶部 `MODELS` |
+| 请求示例三种语言 | `index.html` 中 `data-pane="curl\|ts\|python"` 的三段 `<pre>` |
+| 响应示例字段 | `index.html` 中 `<pre class="res">` |
+| 模型卡片与能力矩阵 | `index.html` 的 `#models` 区块 |
+| 元素对照、场景卡 | `index.html` 的 `#elements`、`#scenarios` |
+| 配色与字号 | `assets/css/site.css` 顶部 `:root` 令牌 |
+
+模型能力等级沿用源站的判定口径：**专项**（官方明确且为强项）、**支持**（支持但未单列指标）、**未声明**（未公开或未覆盖）。
+
+## 与源码站点的关系
+
+- 本仓库只是**主页**（静态、面向 GitHub Pages）。
+- 可交互的解析台、模型广场、示例库在 Next.js 应用 `docxrouter` 中，线上入口：<https://beeocr.com/docxrouter/>。
+- 统一 OCR API 由 docmore-server 提供，前缀 `/docxrouter/api/v1`（`/parse`、`/parse/{job_id}`、`/models`、`/files`）。

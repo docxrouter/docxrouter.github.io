@@ -1,0 +1,202 @@
+/**
+ * DocXRouter 首页交互：
+ *  - 模型切换（Hero 控制台 / 代码示例 / 响应示例同步）
+ *  - 代码示例语言切换与复制
+ *  - 移动端导航抽屉
+ *  - 滚动入场与导航高亮
+ * 无第三方依赖。
+ */
+(function () {
+  "use strict";
+
+  var MODELS = {
+    "paddleocr-vl-1.8": { size: "0.9B", ver: "1.8", note: "三线表 · 编号公式 · 双栏排版" },
+    "paddleocr-vl": { size: "0.9B", ver: "1.6", note: "古籍生僻字 · 印章 · 图表" },
+    "minicpm-ocr": { size: "1.3B", ver: "1.0", note: "拍照畸变 · 表格 · Jev 判别" },
+    "glm-ocr": { size: "0.9B", ver: "1.0", note: "手写体 · 印章票据 · 多语种" }
+  };
+
+  var $ = function (sel, root) {
+    return (root || document).querySelector(sel);
+  };
+  var $$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* 模型状态                                                           */
+  /* ------------------------------------------------------------------ */
+  var modelButtons = $$("[data-model]");
+  var consoleModel = $("[data-console-model]");
+  var consoleSize = $("[data-console-size]");
+  var consoleVer = $("[data-console-ver]");
+  var consoleNote = $("[data-console-note]");
+
+  function setModel(id) {
+    var info = MODELS[id];
+    if (!info) return;
+
+    modelButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.model === id));
+    });
+
+    if (consoleModel) consoleModel.textContent = id;
+    if (consoleSize) consoleSize.textContent = info.size;
+    if (consoleVer) consoleVer.textContent = info.ver;
+    if (consoleNote) consoleNote.textContent = info.note;
+
+    $$("[data-snippet-model]").forEach(function (el) {
+      el.textContent = id;
+    });
+  }
+
+  modelButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setModel(btn.dataset.model);
+    });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 代码示例：语言切换                                                 */
+  /* ------------------------------------------------------------------ */
+  var tabs = $$("[data-lang]");
+  var panes = $$("[data-pane]");
+
+  function setLang(lang) {
+    tabs.forEach(function (tab) {
+      tab.setAttribute("aria-selected", String(tab.dataset.lang === lang));
+    });
+    panes.forEach(function (pane) {
+      pane.hidden = pane.dataset.pane !== lang;
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      setLang(tab.dataset.lang);
+    });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      var index = tabs.indexOf(tab);
+      var next = tabs[(index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      setLang(next.dataset.lang);
+    });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 复制                                                               */
+  /* ------------------------------------------------------------------ */
+  var copyBtn = $("[data-copy]");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var pane = panes.filter(function (p) {
+        return !p.hidden;
+      })[0];
+      if (!pane) return;
+      var text = pane.textContent;
+      var label = $("[data-copy-label]", copyBtn);
+      var done = function () {
+        if (label) label.textContent = "已复制";
+        copyBtn.dataset.copied = "true";
+        setTimeout(function () {
+          if (label) label.textContent = "复制";
+          delete copyBtn.dataset.copied;
+        }, 1600);
+      };
+      var fail = function () {
+        if (label) label.textContent = "请手动选择";
+        setTimeout(function () {
+          if (label) label.textContent = "复制";
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fail);
+      } else {
+        fail();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 页头与抽屉                                                         */
+  /* ------------------------------------------------------------------ */
+  var header = $("[data-header]");
+  var drawer = $("[data-drawer]");
+  var openBtn = $("[data-drawer-open]");
+
+  function onScroll() {
+    if (!header) return;
+    header.dataset.scrolled = String(window.scrollY > 8);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.dataset.open = String(open);
+    document.body.style.overflow = open ? "hidden" : "";
+    if (openBtn) openBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      var first = $("[data-drawer-close]", drawer);
+      if (first) first.focus();
+    } else if (openBtn) {
+      openBtn.focus();
+    }
+  }
+
+  if (openBtn) openBtn.addEventListener("click", function () { setDrawer(true); });
+  $$("[data-drawer-close]").forEach(function (el) {
+    el.addEventListener("click", function () { setDrawer(false); });
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && drawer && drawer.dataset.open === "true") setDrawer(false);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 滚动入场                                                           */
+  /* ------------------------------------------------------------------ */
+  var reveals = $$(".reveal");
+  if ("IntersectionObserver" in window && reveals.length) {
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.05 }
+    );
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 导航高亮                                                           */
+  /* ------------------------------------------------------------------ */
+  var navLinks = $$(".nav a");
+  var sections = navLinks
+    .map(function (link) {
+      var id = link.getAttribute("href");
+      return id && id.length > 1 ? document.getElementById(id.slice(1)) : null;
+    })
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (link) {
+            link.setAttribute("aria-current", link.getAttribute("href") === "#" + entry.target.id ? "true" : "false");
+          });
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach(function (section) { spy.observe(section); });
+  }
+})();

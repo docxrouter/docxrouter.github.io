@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面不存在 · DocXRouter</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
+<style>
+  /* 404 页在任意路径深度被访问，样式全部内联，避免相对路径失效 */
+  :root {
+    --paper: #fff;
+    --paper-lo: #f2f5fb;
+    --ink: #0b1220;
+    --ink-2: #475569;
+    --ink-3: #64748b;
+    --rule-strong: rgba(11, 18, 32, 0.2);
+    --seal: #1668e3;
+    --seal-hi: #1257c4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+    background: #fff;
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: clamp(4rem, 16vw, 8.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--seal);
+  }
+  h1 {
+    margin: 0;
+    font-family: "Songti SC", "Noto Serif CJK SC", serif;
+    font-weight: 900;
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+    max-width: 26rem;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  a.primary { background: var(--seal); color: #fff; }
+  a.primary:hover { background: var(--seal-hi); }
+  a.outline { border-color: var(--rule-strong); color: var(--ink); background: #fff; }
+  a.outline:hover { background: var(--paper-lo); }
+  .meta {
+    margin-top: 12px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="code">404</div>
+  <h1>这一页没有被解析出来</h1>
+  <p>地址可能已变更，或该路由从未存在。回到首页查看统一接口、模型矩阵与场景覆盖。</p>
+  <div class="actions">
+    <a class="btn primary" href="https://docxrouter.github.io/docxroute.github.io/">返回首页</a>
+    <a class="btn outline" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">在线解析台</a>
+  </div>
+  <p class="meta">DocXRouter · doc parsing router</p>
+</main>
+</body>
+</html>

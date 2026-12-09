@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.remove("no-js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocXRouter — 统一的文档智能解析平台</title>
+<meta name="description" content="统一的文档智能解析平台。PaddleOCR-VL、MiniCPM-OCR、GLM-OCR 收敛到同一个 parse 接口，把版式杂乱的扫描件与图片还原为可检索、可复用的结构化内容。">
+<meta name="keywords" content="文档解析, OCR, PaddleOCR-VL, MiniCPM-OCR, GLM-OCR, 版面分析, 表格识别, 公式识别">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="apple-touch-icon" href="assets/img/logo.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="DocXRouter">
+<meta property="og:title" content="DocXRouter — 统一的文档智能解析平台">
+<meta property="og:description" content="同一份请求体、同一套返回结构。切换模型只需改一个字段，对比结果只需一次调用。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DocXRouter — 统一的文档智能解析平台">
+<meta name="twitter:description" content="统一的文档智能解析平台，按需切换主流文档解析模型。">
+
+<link rel="preload" href="assets/fonts/docx-serif-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/docx-serif-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DocXRouter",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web, Docker",
+  "description": "统一的文档智能解析平台，把 PaddleOCR-VL、MiniCPM-OCR、GLM-OCR 收敛到同一个 parse 接口。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<a class="sr-only" href="#main">跳到主要内容</a>
+
+<header class="site-header" data-header>
+  <div class="shell header-inner">
+    <a class="brand" href="./" aria-label="DocXRouter 首页">
+      <img src="assets/img/logo.svg" alt="" width="32" height="32">
+      <span class="brand-name">
+        <b>DocXRouter</b>
+        <span>doc parsing router</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a href="#api">统一接口</a>
+      <a href="#models">模型矩阵</a>
+      <a href="#elements">高难度元素</a>
+      <a href="#scenarios">场景覆盖</a>
+      <a href="#architecture">路由架构</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-primary btn-sm" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+        在线体验
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+      <button class="menu-btn" type="button" data-drawer-open aria-label="打开导航菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" data-drawer data-open="false">
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="站点导航">
+    <div class="drawer-head">
+      <span class="brand">
+        <img src="assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name"><b>DocXRouter</b><span>doc parsing router</span></span>
+      </span>
+      <button class="menu-btn" type="button" data-drawer-close aria-label="关闭导航菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="移动端导航">
+      <a href="#api">统一接口</a>
+      <a href="#models">模型矩阵</a>
+      <a href="#elements">高难度元素</a>
+      <a href="#scenarios">场景覆盖</a>
+      <a href="#architecture">路由架构</a>
+    </nav>
+    <div class="drawer-foot">
+      <a class="btn btn-primary" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener" data-drawer-close>
+        进入解析台
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ==================================================================
+       Hero
+       ================================================================== -->
+  <section class="hero">
+    <div class="blueprint hero-bg" aria-hidden="true"></div>
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <div class="hero-tag eyebrow rise">
+          <span class="brandmark">DocXRouter</span>
+          <span class="dash" aria-hidden="true"></span>
+          <span>文档图像智能解析</span>
+        </div>
+        <h1 class="display-xl rise" style="animation-delay:60ms"><span>统一的文档</span><span>智能解析平台</span></h1>
+        <p class="lede rise" style="animation-delay:120ms">
+          把 PaddleOCR-VL、MiniCPM-OCR、GLM-OCR 收敛到同一个 parse 接口：同一份请求体、同一套返回结构。
+          切换模型只改一个字段，对比结果只需一次调用。
+        </p>
+        <div class="hero-actions rise" style="animation-delay:180ms">
+          <a class="btn btn-primary btn-lg" href="#api">
+            查看接口示例
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+            在线体验
+          </a>
+        </div>
+        <dl class="hero-stats rise" style="animation-delay:240ms">
+          <div>
+            <dt>已接入模型</dt>
+            <dd>4</dd>
+          </div>
+          <div>
+            <dt>覆盖场景</dt>
+            <dd>8 类</dd>
+          </div>
+          <div>
+            <dt>统一接口</dt>
+            <dd class="mono">/v1/parse</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rise" style="animation-delay:120ms">
+        <div class="console frame-corners">
+          <div class="console-bar">
+            <span class="endpoint"><span class="verb">POST</span><span>/v1/parse</span></span>
+            <span class="model-line">model=<b data-console-model>paddleocr-vl-1.8</b></span>
+          </div>
+
+          <div class="chips" role="group" aria-label="切换模型">
+            <button class="chip" type="button" data-model="paddleocr-vl-1.8" aria-pressed="true">VL-1.8</button>
+            <button class="chip" type="button" data-model="paddleocr-vl" aria-pressed="false">VL-1.6</button>
+            <button class="chip" type="button" data-model="minicpm-ocr" aria-pressed="false">MiniCPM</button>
+            <button class="chip" type="button" data-model="glm-ocr" aria-pressed="false">GLM-OCR</button>
+          </div>
+
+          <div class="console-body">
+            <div class="console-scan">
+              <div class="scan-beam" aria-hidden="true"></div>
+              <div class="doc-frame" role="img" aria-label="扫描件预览：一篇双栏论文首页，含编号公式与三线表">
+                <div class="doc-sheet" style="font-size:3.05cqw; padding:2em 2.2em;">
+                  <div class="doc-content">
+                    <div class="doc-header"><span>计 算 机 学 报</span><span>2026 年 11 月　第 49 卷　第 11 期</span></div>
+                    <div class="doc-title">稀疏注意力在长文档版面分析中的应用</div>
+                    <div class="doc-authors">林知远，周予安，陈墨白（清华大学 计算机科学与技术系）</div>
+                    <div class="doc-heading">摘要</div>
+                    <p class="doc-text">针对高分辨率文档图像中全局注意力计算开销随面积平方增长的问题，本文提出一种基于版面先验的稀疏注意力机制：先以轻量检测器定位文本行、表格与公式区域，再仅在区域内部与区域之间计算注意力。</p>
+                    <p class="doc-text" data-indent="true">实验表明，该方法在保持识别精度的同时，将视觉 Token 数量压缩至原来的 1/8。</p>
+                    <div class="doc-formula">
+                      <span class="math">
+                        <span>Attention</span><span class="op">(</span>Q<span class="op">,</span>K<span class="op">,</span>V<span class="op">)</span><span class="op">=</span><span>softmax</span>
+                        <span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span>
+                        <span>V</span>
+                      </span>
+                      <span class="label">(1)</span>
+                    </div>
+                    <div class="doc-heading">2　实验结果</div>
+                    <table class="doc-table doc-table-three-line">
+                      <caption class="doc-caption">表 1　不同注意力机制在文档解析基准上的对比</caption>
+                      <thead>
+                        <tr><th>方法</th><th>参数量</th><th>版面 F1</th><th>峰值显存</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>全量注意力</td><td>0.9B</td><td>91.2</td><td>18.4 GB</td></tr>
+                        <tr><td>窗口注意力</td><td>0.9B</td><td>89.7</td><td>9.6 GB</td></tr>
+                        <tr><td>本文方法</td><td>0.9B</td><td>91.0</td><td>5.2 GB</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="console-md">
+              <div class="console-md-head">
+                <span class="eyebrow">统一返回 · markdown</span>
+                <span class="size"><span data-console-size>0.9B</span> · v<span data-console-ver>1.8</span></span>
+              </div>
+              <div class="md-clip">
+                <div class="md" aria-hidden="true">
+                  <p class="md-doc-title">稀疏注意力在长文档版面分析中的应用</p>
+                  <p class="md-doc-head">摘要</p>
+                  <p>针对高分辨率文档图像中全局注意力计算开销随面积平方增长的问题，本文提出一种基于版面先验的稀疏注意力机制……</p>
+                  <p class="md-formula">
+                    <span class="math">
+                      <span>Attention</span><span class="op">(</span>Q<span class="op">,</span>K<span class="op">,</span>V<span class="op">)</span><span class="op">=</span><span>softmax</span>
+                      <span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span>
+                      <span>V</span>
+                    </span>
+                    <span class="label">(1)</span>
+                  </p>
+                  <table>
+                    <thead><tr><th>方法</th><th>版面 F1</th><th>峰值显存</th></tr></thead>
+                    <tbody>
+                      <tr><td>全量注意力</td><td>91.2</td><td>18.4 GB</td></tr>
+                      <tr><td>窗口注意力</td><td>89.7</td><td>9.6 GB</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="console-md-foot">
+                <span>elements 24</span>
+                <span>tables 1</span>
+                <span>formulas 1</span>
+                <span class="strong">返回结构不随模型变化</span>
+              </div>
+              <p class="eyebrow" style="margin-top:10px; font-size:9.5px;" data-console-note>三线表 · 编号公式 · 双栏排版</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 01 统一接口
+       ================================================================== -->
+  <section class="section" id="api">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 01</span><span class="dash" aria-hidden="true"></span><span>统一接口</span></div>
+        <h2 class="display-lg">三个模型，一份请求体</h2>
+        <p>不必为每个模型维护一套 SDK、一套提示词、一套返回结构。接入一次，剩下的只是换一个 model 字段。</p>
+      </div>
+
+      <div class="api-grid reveal">
+        <div class="code-panel">
+          <div class="code-head">
+            <div class="tabs" role="tablist" aria-label="请求示例语言">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-lang="curl">cURL</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-lang="ts">TypeScript</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-lang="python">Python</button>
+            </div>
+            <button class="copy-btn" type="button" data-copy aria-label="复制请求示例">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span data-copy-label>复制</span>
+            </button>
+          </div>
+
+          <div class="code-models" role="group" aria-label="请求中的模型字段">
+            <span class="label">model</span>
+            <button class="chip" type="button" data-model="paddleocr-vl-1.8" aria-pressed="true">paddleocr-vl-1.8</button>
+            <button class="chip" type="button" data-model="paddleocr-vl" aria-pressed="false">paddleocr-vl</button>
+            <button class="chip" type="button" data-model="minicpm-ocr" aria-pressed="false">minicpm-ocr</button>
+            <button class="chip" type="button" data-model="glm-ocr" aria-pressed="false">glm-ocr</button>
+          </div>
+
+<pre class="code" data-pane="curl"><code><span class="cmt"># BASE=https://beeocr.com/docxrouter</span>
+curl -X POST <span class="str">"$BASE/api/v1/parse"</span> \
+  -H <span class="str">"Authorization: Bearer $API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -H <span class="str">"Idempotency-Key: $IDEMPOTENCY_KEY"</span> \
+  -d '{
+    <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+    <span class="key">"content"</span>: [
+      {<span class="key">"type"</span>: <span class="str">"text"</span>,
+       <span class="key">"text"</span>: <span class="str">"识别这份文档的全部内容，保留排版结构"</span>},
+      {<span class="key">"type"</span>: <span class="str">"image"</span>,
+       <span class="key">"source"</span>: {<span class="key">"type"</span>: <span class="str">"url"</span>,
+                  <span class="key">"url"</span>: <span class="str">"https://example.com/report.png"</span>}}
+    ],
+    <span class="key">"options"</span>: {
+      <span class="key">"output_format"</span>: <span class="str">"markdown"</span>,
+      <span class="key">"include_bounding_boxes"</span>: <span class="kw">true</span>,
+      <span class="key">"include_images"</span>: <span class="kw">true</span>
+    }
+  }'
+</code></pre>
+
+<pre class="code" data-pane="ts" hidden><code><span class="kw">const</span> BASE = <span class="str">"https://beeocr.com/docxrouter/api/v1"</span>;
+
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">`${BASE}/parse`</span>, {
+  method: <span class="str">"POST"</span>,
+  headers: {
+    <span class="str">"Authorization"</span>: <span class="str">`Bearer ${API_KEY}`</span>,
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+    <span class="str">"Idempotency-Key"</span>: idempotencyKey,
+  },
+  body: JSON.stringify({
+    model: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+    content: [
+      {
+        type: <span class="str">"text"</span>,
+        text: <span class="str">"识别这份文档的全部内容，保留排版结构"</span>,
+      },
+      {
+        type: <span class="str">"image"</span>,
+        source: { type: <span class="str">"url"</span>, url: imageUrl },
+      },
+    ],
+    options: {
+      output_format: <span class="str">"markdown"</span>,
+      include_bounding_boxes: <span class="kw">true</span>,
+      include_images: <span class="kw">true</span>,
+    },
+  }),
+});
+
+<span class="kw">const</span> result = <span class="kw">await</span> response.json();
+console.log(result.content);         <span class="cmt">// 页面投影拼接的 Markdown</span>
+console.log(result.pages[<span class="num">0</span>].blocks);  <span class="cmt">// 结构主数据</span>
+console.log(result.assets);          <span class="cmt">// 图片等资源引用</span>
+</code></pre>
+
+<pre class="code" data-pane="python" hidden><code><span class="kw">import</span> requests
+
+BASE = <span class="str">"https://beeocr.com/docxrouter/api/v1"</span>
+
+response = requests.post(
+    <span class="str">f"{BASE}/parse"</span>,
+    headers={<span class="str">"Authorization"</span>: <span class="str">f"Bearer {API_KEY}"</span>},
+    json={
+        <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+        <span class="key">"content"</span>: [
+            {
+                <span class="key">"type"</span>: <span class="str">"text"</span>,
+                <span class="key">"text"</span>: <span class="str">"识别这份文档的全部内容，保留排版结构"</span>,
+            },
+            {
+                <span class="key">"type"</span>: <span class="str">"image"</span>,
+                <span class="key">"source"</span>: {<span class="key">"type"</span>: <span class="str">"url"</span>, <span class="key">"url"</span>: image_url},
+            },
+        ],
+        <span class="key">"options"</span>: {
+            <span class="key">"output_format"</span>: <span class="str">"markdown"</span>,
+            <span class="key">"include_bounding_boxes"</span>: <span class="kw">True</span>,
+            <span class="key">"include_images"</span>: <span class="kw">True</span>,
+        },
+    },
+)
+
+result = response.json()
+print(result[<span class="str">"content"</span>])          <span class="cmt"># 页面投影</span>
+print(result[<span class="str">"pages"</span>][<span class="num">0</span>][<span class="str">"blocks"</span>])   <span class="cmt"># 结构主数据</span>
+</code></pre>
+          <p class="code-foot">同步接口默认预算 120 秒；更长的文档请改用异步任务接口，返回结构一致。</p>
+        </div>
+
+        <div class="res-panel">
+          <div class="res-head">
+            <span class="eyebrow">响应 · unified-parse/v2</span>
+            <span class="mime">application/json</span>
+          </div>
+<pre class="res"><code>{
+  <span class="key">"id"</span>: <span class="str">"ocr-a27f289af006"</span>,
+  <span class="key">"object"</span>: <span class="str">"parse.result"</span>,
+  <span class="key">"schema"</span>: <span class="str">"unified-parse/v2"</span>,
+  <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+  <span class="key">"finish_reason"</span>: <span class="str">"stop"</span>,
+  <span class="key">"complete"</span>: <span class="bool">true</span>,
+  <span class="key">"pages"</span>: [{
+    <span class="key">"index"</span>: <span class="num">0</span>,
+    <span class="key">"number"</span>: <span class="num">1</span>,
+    <span class="key">"size"</span>: { <span class="key">"width"</span>: <span class="num">1191</span>, <span class="key">"height"</span>: <span class="num">1684</span>,
+              <span class="key">"unit"</span>: <span class="str">"px"</span> },
+    <span class="key">"markdown"</span>: <span class="str">"# 第三季度经营业绩\n\n报告期内……"</span>,
+    <span class="key">"blocks"</span>: [
+      { <span class="key">"id"</span>: <span class="str">"p0-b0"</span>, <span class="key">"type"</span>: <span class="str">"title"</span>,
+        <span class="key">"bbox"</span>: [<span class="num">110</span>, <span class="num">21</span>, <span class="num">1162</span>, <span class="num">75</span>],
+        <span class="key">"reading_order"</span>: <span class="num">0</span>,
+        <span class="key">"content"</span>: { <span class="key">"text"</span>: <span class="str">"第三季度经营业绩"</span> } },
+      { <span class="key">"id"</span>: <span class="str">"p0-b1"</span>, <span class="key">"type"</span>: <span class="str">"table"</span>,
+        <span class="key">"bbox"</span>: [<span class="num">110</span>, <span class="num">118</span>, <span class="num">880</span>, <span class="num">380</span>],
+        <span class="key">"reading_order"</span>: <span class="num">1</span>,
+        <span class="key">"content"</span>: { <span class="key">"html"</span>: <span class="str">"&lt;table&gt;…&lt;/table&gt;"</span> },
+        <span class="key">"asset_ids"</span>: [] }
+    ]
+  }],
+  <span class="key">"assets"</span>: [],
+  <span class="key">"content"</span>: <span class="str">"# 第三季度经营业绩\n\n报告期内……"</span>,
+  <span class="key">"usage"</span>: {
+    <span class="key">"prompt_tokens"</span>: <span class="num">1024</span>,
+    <span class="key">"completion_tokens"</span>: <span class="num">2048</span>,
+    <span class="key">"pages_processed"</span>: <span class="num">1</span>
+  },
+  <span class="key">"billing"</span>: {
+    <span class="key">"billable"</span>: <span class="bool">true</span>, <span class="key">"units"</span>: <span class="num">1</span>, <span class="key">"unit"</span>: <span class="str">"document"</span>
+  },
+  <span class="key">"warnings"</span>: []
+}
+</code></pre>
+        </div>
+      </div>
+
+      <div class="async-strip reveal">
+        <div class="async-step">
+          <div class="step-no">01 · 提交</div>
+          <div class="step-cmd">POST /v1/async/parse</div>
+          <p class="step-note">必带 Idempotency-Key，返回 202 与 job_id；大文件先上传为 file_id 再引用。</p>
+        </div>
+        <div class="async-step">
+          <div class="step-no">02 · 轮询</div>
+          <div class="step-cmd">GET /v1/async/parse/{job_id}</div>
+          <p class="step-note">按响应头 Retry-After 退避，queued / running / succeeded / failed / cancelled 五态收敛。</p>
+        </div>
+        <div class="async-step">
+          <div class="step-no">03 · 取结果</div>
+          <div class="step-cmd">GET /v1/async/parse/{job_id}/result</div>
+          <p class="step-note">仅在 succeeded 且结果可用时返回 200，结构与同步接口的 unified-parse/v2 完全一致。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 02 模型矩阵
+       ================================================================== -->
+  <section class="section" id="models">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 02</span><span class="dash" aria-hidden="true"></span><span>模型矩阵</span></div>
+        <h2 class="display-lg">按需选择，不必重新接入</h2>
+        <p>三个模型各有侧重：有的在公式与三线表上更稳，有的擅长手写与印章，有的适合密集多页版面。改一个 model 字段就能换。</p>
+      </div>
+
+      <div class="grid-lines cols-2 cols-4 reveal">
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">PaddleOCR-VL<span class="new">新</span></h3>
+            <span class="ver">v1.8</span>
+          </div>
+          <p class="vendor">百度 · PaddleOCR</p>
+          <p class="summary">针对拍摄变形页面与生僻字全面优化。PP-DocLayoutV4 直接回归四边形边界，从源头阻断版面级联错误；OmniDocBench v1.6 综合 97.44。</p>
+          <dl class="facts">
+            <div><dt>模型大小</dt><dd>0.9B</dd></div>
+            <div><dt>识别语言</dt><dd>109 种</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">PaddleOCR-VL</h3>
+            <span class="ver">v1.6</span>
+          </div>
+          <p class="vendor">百度 · PaddleOCR</p>
+          <p class="summary">成熟稳定的通用选择。0.9B 覆盖文本、公式、表格、图表与印章，OmniDocBench v1.6 达 96.33，古籍与生僻字识别明显增强。</p>
+          <dl class="facts">
+            <div><dt>模型大小</dt><dd>0.9B</dd></div>
+            <div><dt>识别语言</dt><dd>109 种</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">MiniCPM-OCR</h3>
+            <span class="ver">v1.0</span>
+          </div>
+          <p class="vendor">OpenBMB · 面壁智能</p>
+          <p class="summary">面向扫描、拍照、弯曲、倾斜与翻拍专门优化，Real5-OmniDocBench 93.68；配套 Jev 判别模型可对结果给出校准概率。</p>
+          <dl class="facts">
+            <div><dt>模型大小</dt><dd>1.3B</dd></div>
+            <div><dt>识别语言</dt><dd>中文、英文</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">GLM-OCR</h3>
+            <span class="ver">v1.0</span>
+          </div>
+          <p class="vendor">智谱 AI</p>
+          <p class="summary">轻量专业级模型，0.9B 登顶 OmniDocBench V1.5（94.62）。手写体、表格与印章票据表现稳定，多 Token 预测让吞吐提升约 50%。</p>
+          <dl class="facts">
+            <div><dt>模型大小</dt><dd>0.9B</dd></div>
+            <div><dt>识别语言</dt><dd>8 种</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="matrix-wrap reveal">
+        <table class="matrix">
+          <caption class="sr-only">各模型在八项识别能力上的覆盖等级</caption>
+          <thead>
+            <tr>
+              <th scope="col">识别能力 <span class="sub">capability</span></th>
+              <th scope="col">PaddleOCR-VL-1.8<span class="sub">0.9B</span></th>
+              <th scope="col">PaddleOCR-VL-1.6<span class="sub">0.9B</span></th>
+              <th scope="col">MiniCPM-OCR<span class="sub">1.3B</span></th>
+              <th scope="col">GLM-OCR<span class="sub">0.9B</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">版面检测<span class="hint">区域定位、阅读顺序</span></th>
+              <td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td></tr>
+            <tr><th scope="row">文本识别<span class="hint">正文、标题与多语种</span></th>
+              <td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td></tr>
+            <tr><th scope="row">表格识别<span class="hint">跨行跨列、无线表</span></th>
+              <td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td></tr>
+            <tr><th scope="row">公式识别<span class="hint">输出 LaTeX</span></th>
+              <td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td></tr>
+            <tr><th scope="row">图表解析<span class="hint">柱状、折线、饼图</span></th>
+              <td><span class="mark mark-2">专项</span></td><td><span class="mark mark-2">专项</span></td><td><span class="mark mark-1">支持</span></td><td><span class="mark mark-0">未声明</span></td></tr>
+            <tr><th scope="row">手写体识别<span class="hint">笔记、批注、签名</span></th>
+              <td><span class="mark mark-1">支持</span></td><td><span class="mark mark-1">支持</span></td><td><span class="mark mark-0">未声明</span></td><td><span class="mark mark-2">专项</span></td></tr>
+            <tr><th scope="row">化学公式<span class="hint">反应式与上下标</span></th>
+              <td><span class="mark mark-0">未声明</span></td><td><span class="mark mark-0">未声明</span></td><td><span class="mark mark-0">未声明</span></td><td><span class="mark mark-0">未声明</span></td></tr>
+            <tr><th scope="row">复选框识别<span class="hint">勾选状态与控件</span></th>
+              <td><span class="mark mark-1">支持</span></td><td><span class="mark mark-1">支持</span></td><td><span class="mark mark-0">未声明</span></td><td><span class="mark mark-0">未声明</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="matrix-hint">← 左右滑动查看 4 个模型 →</p>
+      <div class="matrix-legend reveal">
+        <span><span class="mark mark-2">专项</span> 官方明确且为强项</span>
+        <span><span class="mark mark-1">支持</span> 支持但未单列指标</span>
+        <span><span class="mark mark-0">未声明</span> 未公开或未覆盖</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 03 高难度元素
+       ================================================================== -->
+  <section class="section" id="elements">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 03</span><span class="dash" aria-hidden="true"></span><span>高难度元素</span></div>
+        <h2 class="display-lg">表格、公式、化学式与图表</h2>
+        <p>这些元素决定了文档能不能被真正「读懂」。DocXRouter 把它们统一成可检索、可复用的结构，而不是一段无法编辑的文字。</p>
+      </div>
+
+      <div class="grid-lines cols-2 reveal">
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">复杂表格</h3><span class="eyebrow">原文 → 结构</span></div>
+          <p class="note">表头、单位与合并语义保留为结构化表格，可直接入库。</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.4em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-caption" style="text-align:left;">表 2　分季度经营指标</div>
+                <table class="doc-table doc-table-three-line">
+                  <thead><tr><th>季度</th><th>收入（亿元）</th><th>同比</th><th>毛利率</th></tr></thead>
+                  <tbody>
+                    <tr><td>26Q1</td><td>14.9</td><td>+12.1%</td><td>40.8%</td></tr>
+                    <tr><td>26Q2</td><td>17.1</td><td>+18.6%</td><td>41.0%</td></tr>
+                    <tr><td>26Q3</td><td>18.6</td><td>+21.4%</td><td>41.2%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.html</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+            <table class="table-out">
+              <thead><tr><th>季度</th><th>收入（亿元）</th><th>同比</th><th>毛利率</th></tr></thead>
+              <tbody>
+                <tr><td>26Q1</td><td>14.9</td><td>+12.1%</td><td>40.8%</td></tr>
+                <tr><td>26Q2</td><td>17.1</td><td>+18.6%</td><td>41.0%</td></tr>
+                <tr><td>26Q3</td><td>18.6</td><td>+21.4%</td><td>41.2%</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">单元格文本已归一：千分位、百分号与括号负号保持原口径。</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">数学公式</h3><span class="eyebrow">原文 → 结构</span></div>
+          <p class="note">多行、分式与积分号转为 LaTeX，可在任意编辑器中复现。</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.8em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-formula">
+                  <span class="math">
+                    <span class="int">∫</span><span class="lim"><span>∞</span><span>0</span></span>
+                    <span>e<sup>−x<sup>2</sup></sup></span><span class="op">d</span><span>x</span>
+                    <span class="op">=</span>
+                    <span class="frac"><span class="num">√π</span><span class="den">2</span></span>
+                  </span>
+                  <span class="label">(3)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.latex</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+<pre><code>$$
+\int_{0}^{\infty} e^{-x^{2}}\,\mathrm{d}x
+  = \frac{\sqrt{\pi}}{2}
+$$</code></pre>
+            <p class="hint">上下标层级与转义保持原样，编号 (3) 单列为 label 字段。</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">化学方程式</h3><span class="eyebrow">原文 → 结构</span></div>
+          <p class="note">反应条件、气体与沉淀符号不丢失，上下标层级保持原样。</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:2em 1.6em;">
+              <div class="doc-content">
+                <div class="rxn">
+                  <span>2KMnO<sub>4</sub></span>
+                  <span class="rxn-arrow"><b>△</b><i></i></span>
+                  <span>K<sub>2</sub>MnO<sub>4</sub> + MnO<sub>2</sub> + O<sub>2</sub>↑</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.text</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+<pre><code>{
+  "reactants": "2KMnO₄",
+  "products": "K₂MnO₄ + MnO₂ + O₂↑",
+  "condition": "△"
+}</code></pre>
+            <p class="hint">条件与气体符号留在同一条记录中，便于按反应式检索。</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">图表</h3><span class="eyebrow">原文 → 结构</span></div>
+          <p class="note">柱状图与折线图读成数据表，数字可被复核、被引用。</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.4em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-caption" style="text-align:left;">图 3　分季度营业收入（亿元）</div>
+                <div class="bars" aria-hidden="true">
+                  <div class="bar"><b>14.9</b><i style="height:72%"></i></div>
+                  <div class="bar"><b>17.1</b><i style="height:83%"></i></div>
+                  <div class="bar"><b>18.6</b><i style="height:91%"></i></div>
+                </div>
+                <div class="bars-axis" aria-hidden="true"><span>26Q1</span><span>26Q2</span><span>26Q3</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → chart → 数据表</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+            <table class="table-out">
+              <thead><tr><th>季度</th><th>营业收入（亿元）</th></tr></thead>
+              <tbody>
+                <tr><td>26Q1</td><td>14.9</td></tr>
+                <tr><td>26Q2</td><td>17.1</td></tr>
+                <tr><td>26Q3</td><td>18.6</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">系列名、单位与分类轴一并保留，图注作为 caption 回填。</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 04 场景覆盖
+       ================================================================== -->
+  <section class="section" id="scenarios">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 04</span><span class="dash" aria-hidden="true"></span><span>场景覆盖</span></div>
+        <h2 class="display-lg">从学术论文到历史档案</h2>
+        <p>版式杂乱的扫描件与照片，都会被还原成同一套结构化内容。八类场景内置合成示例，无需密钥即可在解析台里跑通。</p>
+      </div>
+
+      <div class="grid-lines cols-2 cols-4 reveal">
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl title"></div>
+                  <div class="tl w40 center" style="height:.34em"></div>
+                  <div class="tl tall w60"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w88"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-fig" style="height:2.2em"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w60"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">学术文献</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">论文、预印本、技术报告</p>
+          <ul class="tags"><li>数学公式</li><li>三线表</li><li>多栏排版</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-report" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w72" style="margin-left:0; border-left:.2em solid #1d4e9e; padding-left:.3em;"></div>
+                  <div class="tl w40" style="height:.34em"></div>
+                  <div class="sk-table">
+                    <b></b><b></b><b></b>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="sk-bars" style="height:2em"><i style="height:40%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:70%"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">研报与财报</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">上市公司财报、行业研究报告</p>
+          <ul class="tags"><li>密集表格</li><li>统计图表</li><li>脚注</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-news" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w88" style="margin-left:0; border-bottom:.14em solid #1a1914; padding-bottom:.2em;"></div>
+                  <div class="tl w40" style="height:.3em"></div>
+                  <div class="tl cols">
+                    <i><b></b><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b></i>
+                  </div>
+                  <div class="tl w72" style="margin-top:.5em"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">报纸</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">多栏密排、标题层级复杂</p>
+          <ul class="tags"><li>多栏</li><li>图注</li><li>报头</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-exam" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl title"></div>
+                  <div class="tl tall w60"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w88"></div>
+                  <div class="sk-options"><b></b><b></b><b></b><b></b></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-fig" style="height:1.6em"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">试卷</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">高考、考研、竞赛试卷</p>
+          <ul class="tags"><li>题干</li><li>选项</li><li>化学式</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-magazine" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w88" style="margin-left:0"></div>
+                  <div class="tl cols">
+                    <i><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b></i>
+                  </div>
+                  <div class="sk-quote">引文</div>
+                  <div class="tl w88"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">杂志</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">彩色排版、图文混排</p>
+          <ul class="tags"><li>图文混排</li><li>引文</li><li>图表</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-notebook" style="font-size:3.5cqw; padding:1.4em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl w72 sk-hw"></div>
+                  <div class="tl w88 sk-hw"></div>
+                  <div class="tl w95 sk-hw"></div>
+                  <div class="tl w60 sk-hw"></div>
+                  <div class="sk-fig sk-hw" style="height:2em"></div>
+                  <div class="tl w80 sk-hw" style="width:80%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">手写笔记</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">课堂笔记、实验记录</p>
+          <ul class="tags"><li>手写体</li><li>涂改</li><li>草图</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-aged" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="sk-vert">民國二十六年契約</div>
+                  <div class="tl w60"></div>
+                  <div class="tl w72"></div>
+                  <div class="tl w88"></div>
+                  <div class="tl w60"></div>
+                  <div class="sk-stamp">契約</div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">历史文献</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">古籍、档案、契约</p>
+          <ul class="tags"><li>竖排</li><li>印章</li><li>生僻字</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-report" style="font-size:3.5cqw; padding:1.4em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w60" style="margin-left:0"></div>
+                  <div class="tl w95"></div>
+                  <div class="sk-table" style="grid-template-columns:1.4fr 1fr;">
+                    <b></b><b></b>
+                    <span></span><span></span>
+                    <span></span><span></span>
+                  </div>
+                  <div class="tl w88"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-stamp" style="font-size:.9em">审核</div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">票据与单据</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">发票、合同、审批单</p>
+          <ul class="tags"><li>红章</li><li>表单</li><li>关键字段</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 05 路由架构
+       ================================================================== -->
+  <section class="section" id="architecture">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 05</span><span class="dash" aria-hidden="true"></span><span>路由架构</span></div>
+        <h2 class="display-lg">请求进，结构出</h2>
+        <p>路由层负责参数校验、模型分发、超时控制与降级；模型之间的差异被限制在一个适配器文件里，新增模型不必改调用方代码。</p>
+      </div>
+
+      <div class="arch reveal">
+        <div class="arch-card">
+          <div class="step eyebrow"><span class="no">01</span><span>请求</span></div>
+          <p class="api">POST /v1/parse</p>
+          <ul>
+            <li><b>model</b><span>模型 ID 或别名，决定路由到哪个引擎</span></li>
+            <li><b>content</b><span>一个 image / file 文档块，可附一条 text 指令</span></li>
+            <li><b>options</b><span>输出格式、坐标、行级、图片与页码范围</span></li>
+            <li><b>response_schema</b><span>可选：结构化提取的 JSON Schema</span></li>
+            <li><b>stream</b><span>true 且 Accept: text/event-stream 时走 SSE</span></li>
+          </ul>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+
+        <div class="arch-card routing">
+          <div class="step eyebrow"><span class="no">02</span><span>路由</span></div>
+          <p class="desc">按 <code>model</code> 分发到对应适配器，提示词、参数裁剪与返回结构完全一致。</p>
+          <ul class="adapters">
+            <li><span>PaddleOCR-VL-1.8</span><span class="env">DOCXROUTER_PADDLEOCR_VL_1_8_*</span></li>
+            <li><span>PaddleOCR-VL-1.6</span><span class="env">DOCXROUTER_PADDLEOCR_VL_*</span></li>
+            <li><span>MiniCPM-OCR</span><span class="env">DOCXROUTER_MINICPM_OCR_*</span></li>
+            <li><span>GLM-OCR</span><span class="env">DOCXROUTER_GLM_OCR_*</span></li>
+          </ul>
+          <p class="arch-note">统一 parse 网关 · 同步预算 120 秒 · 长文档走异步任务接口</p>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+
+        <div class="arch-card">
+          <div class="step eyebrow"><span class="no">03</span><span>返回</span></div>
+          <p class="api">UnifiedParseResult</p>
+          <ul>
+            <li><b>content</b><span>按 output_format 拼接的页面投影</span></li>
+            <li><b>pages[]</b><span>页码、尺寸、投影文本与 blocks[]</span></li>
+            <li><b>blocks[]</b><span>结构主数据：type · bbox · content · asset_ids</span></li>
+            <li><b>assets[]</b><span>图片等二进制资源的 uri / base64</span></li>
+            <li><b>usage / billing</b><span>token、页数、字节数与计费摘要</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       CTA
+       ================================================================== -->
+  <section class="cta">
+    <div class="shell">
+      <div class="cta-box frame-corners reveal">
+        <p class="eyebrow">开始使用</p>
+        <h2 class="display-lg">把扫描件还原为可检索、可复用的结构化内容</h2>
+        <p>解析台内置 8 类场景的合成示例文档，无需密钥即可体验完整流程；配置模型上游后，同一接口即可返回真实解析结果。</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+            进入解析台
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="#api">查看接口示例</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="./">
+        <img src="assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name"><b>DocXRouter</b><span>doc parsing router</span></span>
+      </a>
+      <p>统一的文档智能解析平台。同一份请求体、同一套返回结构，按需切换与对比主流解析模型。</p>
+      <p class="meta">未配置模型上游时，解析台以演示引擎运行。</p>
+    </div>
+
+    <div class="footer-cols">
+      <div>
+        <h3>产品</h3>
+        <ul>
+          <li><a href="#api">统一接口</a></li>
+          <li><a href="#models">模型矩阵</a></li>
+          <li><a href="#scenarios">场景覆盖</a></li>
+          <li><a href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">在线解析台</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>模型</h3>
+        <ul>
+          <li><a href="#models">PaddleOCR-VL-1.8</a></li>
+          <li><a href="#models">PaddleOCR-VL-1.6</a></li>
+          <li><a href="#models">MiniCPM-OCR</a></li>
+          <li><a href="#models">GLM-OCR</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>资源</h3>
+        <ul>
+          <li><a href="https://github.com/docmore/docxrouter-land" target="_blank" rel="noopener">源码仓库</a></li>
+          <li><a href="#architecture">路由架构</a></li>
+          <li><a href="#elements">高难度元素</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="shell inner">
+      <span>© 2026 DocXRouter</span>
+      <span>静态站点 · GitHub Pages · 无运行时依赖</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
