@@ -1,108 +1,127 @@
-# DocXRouter 主页站点（GitHub Pages）
+# DocXRouter
 
-DocXRouter 的产品主页，纯静态：一个 `index.html` + 一份手写 CSS + 一份原生 JS，**没有构建步骤、没有运行时依赖**，直接推送即可由 GitHub Pages 托管。
+> **A Unified Document Image Intelligence Platform**
+> 统一的文档智能解析平台 · 一个入口，路由多个文档解析模型
 
-内容来自 `docxrouter`（Next.js 站点）的落地页：统一 parse 接口、四个已接入模型的矩阵、高难度元素对照、八类场景与路由架构。设计与品牌沿用同一套令牌（纸面白 / 冷调墨色 / 单一主蓝 `#1668E3`、宋体展示标题、IBM Plex 等宽眉题）。
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](#license)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#quick-start)
+[![Models](https://img.shields.io/badge/models-PaddleOCR--VL%20%7C%20MiniCPM--OCR%20%7C%20GLM--OCR-green.svg)](#supported-models)
 
-站点提供**中 / 英 / 日 / 韩四种语言**：中文在根路径（`/`），其余在 `/en/`、`/ja/`、`/ko/`。四版都是独立 HTML 页面，通过 `rel="alternate" hreflang` 互链（含 `x-default`），头部与移动抽屉各有四语切换器；不依赖 JS 切换，禁用 JS 时各版内容都完整可见。
+把一份 PDF、扫描件或随手拍的照片交给 `/v1/parse`，由网关选择最合适的文档解析引擎，返回统一的 `page / block / span` 结构，再按需投影为 Markdown、JSON、LaTeX 或 HTML。
 
-展示标题按语言分字体栈：中文用子集化宋体，英文用西文衬线，日文用 Hiragino / Yu Mincho，韩文用 Nanum Myeongjo / Batang，见 `site.css` 中 `html[lang="..."]` 的 `--serif` / `--sans` 覆盖。日/韩页不预载也不使用宋体子集，因此字体子集仍只按中文页字符生成。
+**你不对接模型，你对接一个接口。模型的迭代、切换和兜底，交给 Router。**
 
-## 目录
+---
 
-```
-docxrouter-pages/
-├── index.html                 中文主页（全部内容）
-├── en/index.html              英文主页（资产引用 ../assets/）
-├── ja/index.html              日文主页（资产引用 ../assets/）
-├── ko/index.html              韩文主页（资产引用 ../assets/）
-├── 404.html                   404 页（样式内联，任意路径深度都能正常渲染，含四语入口）
-├── .nojekyll                  关闭 Jekyll，保证下划线开头的文件也能发布
-├── assets/
-│   ├── css/site.css           站点样式（令牌、文档纸张、代码面板、响应式、英文字体栈）
-│   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场（备注/文案按页面语言取词）
-│   ├── fonts/                 按中文页字符子集化的宋体 + IBM Plex latin 子集
-│   ├── img/logo.svg           品牌标记
-│   └── js/analytics.js        Cloudflare 统计接入（token 一处配置）
-└── scripts/build-fonts.mjs    字体子集构建（改文案后重跑）
-```
+## 为什么需要 DocXRouter
 
-## 本地预览
+文档解析模型正在快速迭代，但落到业务系统里，真正卡住的往往不是精度，而是接入成本：
 
-任选一种，不需要安装依赖：
-
-```bash
-# Python
-python -m http.server 8848
-
-# 或 Node
-npx serve .
-```
-
-打开 `http://127.0.0.1:8848/`。
-
-## 字体子集
-
-展示标题使用的宋体是按**本站实际出现的字符**子集化的，两套字重合计约 210 KB。改动文案后重新生成，否则新出现的汉字会回退到系统字体：
-
-```bash
-node scripts/build-fonts.mjs
-```
-
-脚本默认读取同级目录 `../docxrouter` 的 `node_modules`（`@fontsource/noto-serif-sc` 与 `subset-font`）。目录不同则指定：
-
-```bash
-DOCXROUTER_SRC=/path/to/docxrouter node scripts/build-fonts.mjs
-```
-
-## 访问统计（Cloudflare Web Analytics）
-
-GitHub Pages 免费版不提供站点级访问日志；仓库的 `Insights → Traffic` 只统计仓库页面浏览与 clone，不代表本站访客。本站使用 Cloudflare Web Analytics（免费、无 Cookie、无需同意横幅）：
-
-1. 登录 Cloudflare Dashboard → **Web Analytics** → **Add a site**，填入 `docxrouter.github.io`（不需要把站点 DNS 接入 Cloudflare 代理）。
-2. 复制页面给出的 **beacon token**（形如 `0123456789abcdef0123456789abcdef`）。
-3. 打开 `assets/js/analytics.js`，把 token 粘进 `TOKEN` 的引号里，提交推送即可。四语页面共用这一处配置。
-
-token 是公开值（最终会写进页面 DOM），不是密钥，留在公开仓库里没有问题。未填 token、本地预览（`localhost` / `127.0.0.1`）和 Pages 预览域名下，脚本不会加载任何外部资源，不会影响页面性能或本地调试。上线后可看 Pageviews、独立访客、来源、国家与热门路径，也能比较 `/ja/`、`/ko/` 等语言版本的访问量。
-
-## 部署到 GitHub Pages
-
-目标仓库：`https://github.com/docxrouter/docxrouter.github.io.git`
-
-```bash
-git init
-git add -A
-git commit -m "feat: DocXRouter 主页静态站"
-git branch -M main
-git remote add origin https://github.com/docxrouter/docxrouter.github.io.git
-git push -u origin main
-```
-
-推送后在仓库 **Settings → Pages** 把 Source 设为 *Deploy from a branch*，分支 `main`、目录 `/ (root)`，保存后一两分钟即可访问。仓库名 `docxrouter.github.io` 属于**组织站点**，上线地址为 `https://docxrouter.github.io/`。
-
-站内链接、样式与字体全部使用**相对路径**，因此放在根域名或子路径下都能正常加载；`404.html` 的返回首页按钮写死了 `https://docxrouter.github.io/`，若改用自定义域名请一并修改。
-
-### 自定义域名
-
-在仓库根目录新增 `CNAME` 文件，内容为域名（如 `docxrouter.example.com`），并在 DNS 里添加指向 `docxrouter.github.io` 的 CNAME 记录，随后在 Settings → Pages 勾选 Enforce HTTPS。
-
-## 维护点
-
-| 想改什么 | 改哪里 |
+| 痛点 | 具体表现 |
 | --- | --- |
-| 首屏文案、数字、按钮 | 四版 `index.html` 的 `.hero` 区块（**改文案记得四语同步**） |
-| 控制台里的模型名称/大小/备注 | `assets/js/site.js` 顶部 `MODELS`（note 为 zh/en/ja/ko 四语对象） |
-| 请求示例三种语言 | 四版 `index.html` 中 `data-pane="curl\|ts\|python"` 的三段 `<pre>`（代码各版保持一致） |
-| 响应示例字段 | 四版 `index.html` 中 `<pre class="res">` |
-| 模型卡片与能力矩阵 | 四版 `index.html` 的 `#models` 区块 |
-| 元素对照、场景卡 | 四版 `index.html` 的 `#elements`、`#scenarios` |
-| 语言切换入口与 hreflang | 四版 `index.html` 头部 `.header-actions` / `.drawer-foot` 与 `<head>` 的 `link rel="alternate"` |
-| 配色与字号 | `assets/css/site.css` 顶部 `:root` 令牌；各语言标题字体栈在 `html[lang="..."]` |
+| **各有所长，没有全能冠军** | 表格与版面、手写与真实拍摄、中文票据与印章，不同引擎的优势区间并不重叠 |
+| **接口各异** | 每家 SDK、鉴权、入参、返回结构都不一样，接第二个引擎几乎等于重写一遍 |
+| **结果不统一** | 有的是纯文本，有的是 HTML 表格，有的是自定义 JSON，下游要做大量归一化 |
+| **切换与回退成本高** | 换模型要改业务代码；线上超时、限流、效果不稳时缺少兜底路径 |
 
-模型能力等级沿用源站的判定口径：**专项**（官方明确且为强项）、**支持**（支持但未单列指标）、**未声明**（未公开或未覆盖）。
+DocXRouter 把这件事收敛成一层：**统一端点、统一文档模型、可插拔引擎、可配置路由**。图片与 PDF 走同一套解析流程，换引擎只改一个参数。[^1]
 
-## 与源码站点的关系
+---
 
-- 本仓库只是**主页**（静态、面向 GitHub Pages）。
-- 可交互的解析台、模型广场、示例库在 Next.js 应用 `docxrouter` 中，线上入口：<https://beeocr.com/docxrouter/>。
-- 统一 OCR API 由 docmore-server 提供，前缀 `/docxrouter/api/v1`（`/parse`、`/parse/{job_id}`、`/models`、`/files`）。
+## 核心特性
+
+- **单一端点** —— `POST /v1/parse` 接住 JPG / PNG / BMP / PDF，无需为不同格式编写适配器
+- **多引擎路由** —— 支持 `auto`、`accuracy-first`、`cost-first`、`fallback` 四种策略，按模型名或策略选择引擎
+- **统一文档模型** —— 所有引擎结果归一到 `page / block / span`，带版面坐标与阅读顺序
+- **按需投影** —— 同一份结果可输出 Markdown（知识库入库）、JSON（程序化调用）、LaTeX（学术排版）或 HTML
+- **复杂元素还原** —— 复杂表格、多层表头与合并单元格、行内与独立公式、化学方程式、图表、印章，按语义还原结构，而不只是"认字"[^1]
+- **可插拔引擎** —— 新增模型只需实现一个适配器，业务侧零改动
+- **失败回退与质量校验** —— 引擎异常自动切换；可接入结果判别模型对输出打分，实现多模型择优与人工复核分流[^2]
+
+---
+
+## 架构
+
+![DocXRouter 多模型路由架构](./assets/arch.png)
+
+
+---
+
+## 支持模型
+
+| 引擎 | 出品 | 规模 | 擅长 | 典型场景 |
+| --- | --- | --- | --- | --- |
+| **PaddleOCR-VL** | 百度飞桨 | 0.9B 紧凑 VLM | 版面分析与阅读顺序、复杂表格、公式、多语言（109 种）、几何矫正 | 财报、学术论文、多语种与古籍、批量文档数字化 |
+| **MiniCPM-OCR** | 面壁智能 / OpenBMB | 1.3B | 真实拍摄退化场景（扫描、拍照、弯曲、倾斜、翻拍）、手写体、端侧高效推理 | 票据、合同、病历、私有化与端侧部署 |
+| **GLM-OCR** | 智谱 AI | 0.9B | 中文版式与复杂结构、复杂表格、印章、代码文档、关键信息抽取 | 单证、票据、手写表单、RAG 入库 |
+| **More** | — | — | 持续接入中 | — |
+
+> 选型口径为各模型官方公开定位，非排名。模型版本迭代较快，请以各家最新文档为准。
+>
+> 公开基准参考（截至 2026-12）：PaddleOCR-VL 在 OmniDocBench v1.6 报告 97.44，并强调多语言与长尾场景；MiniCPM-OCR 1.0 在 Real5-OmniDocBench 报告 93.68，主打真实拍摄鲁棒性与吞吐效率；GLM-OCR 在 OmniDocBench v1.5 报告 94.6，主攻中文与业务场景。三者评测口径与版本不同，不宜直接横向比较分数。[^3][^4][^5]
+
+
+---
+
+## 输出格式
+
+| 格式 | 适合 | 说明 |
+| --- | --- | --- |
+| **Markdown** | 知识库入库、RAG 切分、人工阅读 | 保留标题层级与阅读顺序 |
+| **JSON** | 业务系统、字段抽取、程序化调用 | 完整 `page / block / span` + 版面坐标 |
+| **LaTeX** | 论文写作、公式复用 | 公式与化学方程式保留可编译表达 |
+| **HTML** | 复杂表格还原、前端预览 | 合并单元格与多层表头结构化输出 |
+
+---
+
+## 适用场景
+
+- **金融**：发票、银行流水、合同、研报批量结构化
+- **教育**：试卷、讲义、板书公式识别与题库构建
+- **企业**：档案数字化、跨页表格合并、知识库沉淀
+- **AI 应用**：为 RAG / Agent 提供高质量文档底座
+- **政务与医疗**：数据不出域的本地化解析，配合质量评分控制复核成本
+
+---
+
+## Roadmap
+
+- [x] 统一 `/v1/parse` 端点与统一文档模型
+- [x] 接入 PaddleOCR-VL、MiniCPM-OCR、GLM-OCR
+- [x] Markdown / JSON / LaTeX / HTML 多格式投影
+- [ ] 更多文档解析引擎持续接入
+- [ ] 质量判别模型接入，实现多模型择优与人工复核分流
+- [ ] 批量异步解析、跨页标题层级与续表合并
+- [ ] 可视化评测台：同一文档多引擎结果对照
+- [ ] 路由策略可观测：命中率、耗时、置信度看板
+
+---
+
+## 参考与致谢
+
+感谢各模型团队的开源与开放工作：
+
+- PaddleOCR-VL — [PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) · [ModelScope](https://modelscope.cn/models/PaddlePaddle/PaddleOCR-VL)
+- MiniCPM-OCR — [OpenBMB](https://github.com/OpenBMB) · 面壁智能
+- GLM-OCR — [智谱 AI 开放文档](https://docs.bigmodel.cn/cn/guide/models/vlm/glm-ocr)
+- DocXRouter 统一端点与统一文档模型设计 — [VeloDoc 文档智能](https://mp.weixin.qq.com/)
+
+[^1]: DocxRouter 公开介绍：一个 `/v1/parse` 接口调度 OCR 大模型，结果归一到统一文档模型，输出 Markdown / JSON / LaTeX。
+[^2]: MiniCPM-OCR Jev 为 OCR 解析结果判别模型，可适配在任意 OCR 之后，输出质量评分并支持多模型择优。
+[^3]: PaddleOCR-VL：0.9B 紧凑视觉语言模型，支持 109 种语言，擅长文本、表格、公式与图表识别；1.8 版强化版面矫正与长尾场景。
+[^4]: MiniCPM-OCR 1.0：1.3B，Real5-OmniDocBench 93.68，DSpark 解码加速，面向真实拍摄退化场景与端侧部署。
+[^5]: GLM-OCR：0.9B，CogViT 视觉编码器，OmniDocBench v1.5 94.6，擅长复杂表格、手写体、印章与信息抽取。
+
+---
+
+## Contributing
+
+欢迎提交新引擎适配器、Bad Case、路由策略与评测脚本。提交前请：
+
+1. 在 `tests/fixtures/` 补充对应文档样例（注意脱敏）
+2. 为新引擎补齐归一化到 `page / block / span` 的映射
+3. 运行 `pytest` 与 `ruff check`
+
+## License
+
+Apache 2.0。各引擎权重与 SDK 遵循其各自的开源协议。
