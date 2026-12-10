@@ -49,23 +49,20 @@ DOCXROUTER_SRC=/path/to/docxrouter node scripts/build-fonts.mjs
 
 ## 部署到 GitHub Pages
 
-目标仓库：`https://github.com/docxrouter/docxroute.github.io.git`
+目标仓库：`https://github.com/docxrouter/docxrouter.github.io.git`
 
 ```bash
 git init
 git add -A
 git commit -m "feat: DocXRouter 主页静态站"
 git branch -M main
-git remote add origin https://github.com/docxrouter/docxroute.github.io.git
+git remote add origin https://github.com/docxrouter/docxrouter.github.io.git
 git push -u origin main
 ```
 
-推送后在仓库 **Settings → Pages** 把 Source 设为 *Deploy from a branch*，分支 `main`、目录 `/ (root)`，保存后一两分钟即可访问：
+推送后在仓库 **Settings → Pages** 把 Source 设为 *Deploy from a branch*，分支 `main`、目录 `/ (root)`，保存后一两分钟即可访问。仓库名 `docxrouter.github.io` 属于**组织站点**，上线地址为 `https://docxrouter.github.io/`。
 
-- 组织站点（仓库名为 `docxrouter.github.io` 时）：`https://docxrouter.github.io/`
-- 当前仓库名 `docxroute.github.io` 属于项目站点：`https://docxrouter.github.io/docxroute.github.io/`
-
-站内链接、样式与字体全部使用**相对路径**，因此放在根域名或子路径下都能正常加载；只有 `404.html` 的返回首页按钮写死了上述项目站点地址，若改用自定义域名请一并修改。
+站内链接、样式与字体全部使用**相对路径**，因此放在根域名或子路径下都能正常加载；`404.html` 的返回首页按钮写死了 `https://docxrouter.github.io/`，若改用自定义域名请一并修改。
 
 ### 自定义域名
 
