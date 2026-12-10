@@ -22,7 +22,8 @@ docxrouter-pages/
 │   ├── css/site.css           站点样式（令牌、文档纸张、代码面板、响应式、英文字体栈）
 │   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场（备注/文案按页面语言取词）
 │   ├── fonts/                 按中文页字符子集化的宋体 + IBM Plex latin 子集
-│   └── img/logo.svg           品牌标记
+│   ├── img/logo.svg           品牌标记
+│   └── js/analytics.js        Cloudflare 统计接入（token 一处配置）
 └── scripts/build-fonts.mjs    字体子集构建（改文案后重跑）
 ```
 
@@ -53,6 +54,16 @@ node scripts/build-fonts.mjs
 ```bash
 DOCXROUTER_SRC=/path/to/docxrouter node scripts/build-fonts.mjs
 ```
+
+## 访问统计（Cloudflare Web Analytics）
+
+GitHub Pages 免费版不提供站点级访问日志；仓库的 `Insights → Traffic` 只统计仓库页面浏览与 clone，不代表本站访客。本站使用 Cloudflare Web Analytics（免费、无 Cookie、无需同意横幅）：
+
+1. 登录 Cloudflare Dashboard → **Web Analytics** → **Add a site**，填入 `docxrouter.github.io`（不需要把站点 DNS 接入 Cloudflare 代理）。
+2. 复制页面给出的 **beacon token**（形如 `0123456789abcdef0123456789abcdef`）。
+3. 打开 `assets/js/analytics.js`，把 token 粘进 `TOKEN` 的引号里，提交推送即可。四语页面共用这一处配置。
+
+token 是公开值（最终会写进页面 DOM），不是密钥，留在公开仓库里没有问题。未填 token、本地预览（`localhost` / `127.0.0.1`）和 Pages 预览域名下，脚本不会加载任何外部资源，不会影响页面性能或本地调试。上线后可看 Pageviews、独立访客、来源、国家与热门路径，也能比较 `/ja/`、`/ko/` 等语言版本的访问量。
 
 ## 部署到 GitHub Pages
 
