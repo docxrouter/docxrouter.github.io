@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.remove("no-js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocXRouter — The Unified Document Intelligence Platform</title>
+<meta name="description" content="A unified document intelligence platform. PaddleOCR-VL, MiniCPM-OCR and GLM-OCR converge into a single parse endpoint, turning messy scans and photos into searchable, reusable structured content.">
+<meta name="keywords" content="document parsing, OCR, PaddleOCR-VL, MiniCPM-OCR, GLM-OCR, layout analysis, table recognition, formula recognition">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="alternate" hreflang="zh-Hans" href="https://docxrouter.github.io/">
+<link rel="alternate" hreflang="en" href="https://docxrouter.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://docxrouter.github.io/">
+<link rel="canonical" href="https://docxrouter.github.io/en/">
+<link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg">
+<link rel="apple-touch-icon" href="../assets/img/logo.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:site_name" content="DocXRouter">
+<meta property="og:title" content="DocXRouter — The Unified Document Intelligence Platform">
+<meta property="og:description" content="One request body, one response schema. Switching models is a single field; comparing results takes a single call.">
+<meta property="og:url" content="https://docxrouter.github.io/en/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DocXRouter — The Unified Document Intelligence Platform">
+<meta name="twitter:description" content="A unified document intelligence platform — switch mainstream document parsing models on demand.">
+
+<link rel="preload" href="../assets/fonts/docx-serif-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/docx-serif-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DocXRouter",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web, Docker",
+  "description": "A unified document intelligence platform. PaddleOCR-VL, MiniCPM-OCR and GLM-OCR converge into a single parse endpoint.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<a class="sr-only" href="#main">Skip to main content</a>
+
+<header class="site-header" data-header>
+  <div class="shell header-inner">
+    <a class="brand" href="../" aria-label="DocXRouter home">
+      <img src="../assets/img/logo.svg" alt="" width="32" height="32">
+      <span class="brand-name">
+        <b>DocXRouter</b>
+        <span>doc parsing router</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#api">Unified API</a>
+      <a href="#models">Model Matrix</a>
+      <a href="#elements">Hard Elements</a>
+      <a href="#scenarios">Scenarios</a>
+      <a href="#architecture">Routing</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="lang-switch" href="../" hreflang="zh-Hans" lang="zh-CN" aria-label="切换到中文版">中文</a>
+      <a class="btn btn-primary btn-sm" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+        Try it live
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+      <button class="menu-btn" type="button" data-drawer-open aria-label="Open navigation menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" data-drawer data-open="false">
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Site navigation">
+    <div class="drawer-head">
+      <span class="brand">
+        <img src="../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name"><b>DocXRouter</b><span>doc parsing router</span></span>
+      </span>
+      <button class="menu-btn" type="button" data-drawer-close aria-label="Close navigation menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="Mobile navigation">
+      <a href="#api">Unified API</a>
+      <a href="#models">Model Matrix</a>
+      <a href="#elements">Hard Elements</a>
+      <a href="#scenarios">Scenarios</a>
+      <a href="#architecture">Routing</a>
+    </nav>
+    <div class="drawer-foot">
+      <a class="lang-switch" href="../" hreflang="zh-Hans" lang="zh-CN" aria-label="切换到中文版" style="width:100%; justify-content:center;">中文</a>
+      <a class="btn btn-primary" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener" data-drawer-close>
+        Open the console
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ==================================================================
+       Hero
+       ================================================================== -->
+  <section class="hero">
+    <div class="blueprint hero-bg" aria-hidden="true"></div>
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <div class="hero-tag eyebrow rise">
+          <span class="brandmark">DocXRouter</span>
+          <span class="dash" aria-hidden="true"></span>
+          <span>Intelligent document parsing</span>
+        </div>
+        <h1 class="display-xl rise" style="animation-delay:60ms"><span>The unified</span><span>document intelligence platform</span></h1>
+        <p class="lede rise" style="animation-delay:120ms">
+          PaddleOCR-VL, MiniCPM-OCR and GLM-OCR converge into a single parse endpoint: one request body, one response schema.
+          Switching models is a single field; comparing results takes a single call.
+        </p>
+        <div class="hero-actions rise" style="animation-delay:180ms">
+          <a class="btn btn-primary btn-lg" href="#api">
+            See the API example
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+            Try it live
+          </a>
+        </div>
+        <dl class="hero-stats rise" style="animation-delay:240ms">
+          <div>
+            <dt>Models onboarded</dt>
+            <dd>4</dd>
+          </div>
+          <div>
+            <dt>Scenario coverage</dt>
+            <dd>8 types</dd>
+          </div>
+          <div>
+            <dt>Unified endpoint</dt>
+            <dd class="mono">/v1/parse</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rise" style="animation-delay:120ms">
+        <div class="console frame-corners">
+          <div class="console-bar">
+            <span class="endpoint"><span class="verb">POST</span><span>/v1/parse</span></span>
+            <span class="model-line">model=<b data-console-model>paddleocr-vl-1.8</b></span>
+          </div>
+
+          <div class="chips" role="group" aria-label="Switch model">
+            <button class="chip" type="button" data-model="paddleocr-vl-1.8" aria-pressed="true">VL-1.8</button>
+            <button class="chip" type="button" data-model="paddleocr-vl" aria-pressed="false">VL-1.6</button>
+            <button class="chip" type="button" data-model="minicpm-ocr" aria-pressed="false">MiniCPM</button>
+            <button class="chip" type="button" data-model="glm-ocr" aria-pressed="false">GLM-OCR</button>
+          </div>
+
+          <div class="console-body">
+            <div class="console-scan">
+              <div class="scan-beam" aria-hidden="true"></div>
+              <div class="doc-frame" role="img" aria-label="Scan preview: the first page of a two-column paper, with numbered formulas and a three-line table">
+                <div class="doc-sheet" style="font-size:3.05cqw; padding:2em 2.2em;">
+                  <div class="doc-content">
+                    <div class="doc-header"><span>Journal of Computer Applications</span><span>Nov 2026 · Vol. 49 · No. 11</span></div>
+                    <div class="doc-title">Sparse Attention for Layout Analysis of Long Documents</div>
+                    <div class="doc-authors">Zhiyuan Lin, Yu'an Zhou, Mobai Chen (Dept. of Computer Science, Tsinghua University)</div>
+                    <div class="doc-heading">Abstract</div>
+                    <p class="doc-text">Global self-attention over high-resolution document images grows quadratically with page area. We propose a layout-prior sparse attention mechanism: a lightweight detector first localizes text lines, tables and formula regions, and attention is then computed only within and across these regions.</p>
+                    <p class="doc-text" data-indent="true">Experiments show that the method compresses the visual token count to 1/8 of the baseline while preserving recognition accuracy.</p>
+                    <div class="doc-formula">
+                      <span class="math">
+                        <span>Attention</span><span class="op">(</span>Q<span class="op">,</span>K<span class="op">,</span>V<span class="op">)</span><span class="op">=</span><span>softmax</span>
+                        <span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span>
+                        <span>V</span>
+                      </span>
+                      <span class="label">(1)</span>
+                    </div>
+                    <div class="doc-heading">2 Experiments</div>
+                    <table class="doc-table doc-table-three-line">
+                      <caption class="doc-caption">Table 1 Comparison of attention mechanisms on document parsing benchmarks</caption>
+                      <thead>
+                        <tr><th>Method</th><th>Params</th><th>Layout F1</th><th>Peak memory</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>Full attention</td><td>0.9B</td><td>91.2</td><td>18.4 GB</td></tr>
+                        <tr><td>Window attention</td><td>0.9B</td><td>89.7</td><td>9.6 GB</td></tr>
+                        <tr><td>Ours</td><td>0.9B</td><td>91.0</td><td>5.2 GB</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="console-md">
+              <div class="console-md-head">
+                <span class="eyebrow">Unified output · markdown</span>
+                <span class="size"><span data-console-size>0.9B</span> · v<span data-console-ver>1.8</span></span>
+              </div>
+              <div class="md-clip">
+                <div class="md" aria-hidden="true">
+                  <p class="md-doc-title">Sparse Attention for Layout Analysis of Long Documents</p>
+                  <p class="md-doc-head">Abstract</p>
+                  <p>Global self-attention over high-resolution document images grows quadratically with page area. We propose a layout-prior sparse attention mechanism……</p>
+                  <p class="md-formula">
+                    <span class="math">
+                      <span>Attention</span><span class="op">(</span>Q<span class="op">,</span>K<span class="op">,</span>V<span class="op">)</span><span class="op">=</span><span>softmax</span>
+                      <span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span>
+                      <span>V</span>
+                    </span>
+                    <span class="label">(1)</span>
+                  </p>
+                  <table>
+                    <thead><tr><th>Method</th><th>Layout F1</th><th>Peak memory</th></tr></thead>
+                    <tbody>
+                      <tr><td>Full attention</td><td>91.2</td><td>18.4 GB</td></tr>
+                      <tr><td>Window attention</td><td>89.7</td><td>9.6 GB</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="console-md-foot">
+                <span>elements 24</span>
+                <span>tables 1</span>
+                <span>formulas 1</span>
+                <span class="strong">Response schema is model-independent</span>
+              </div>
+              <p class="eyebrow" style="margin-top:10px; font-size:9.5px;" data-console-note>Three-line table · numbered formulas · two-column layout</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 01 Unified API
+       ================================================================== -->
+  <section class="section" id="api">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 01</span><span class="dash" aria-hidden="true"></span><span>Unified API</span></div>
+        <h2 class="display-lg">Three models, one request body</h2>
+        <p>No per-model SDKs, prompts or response schemas to maintain. Integrate once — after that, swapping a model is a single field.</p>
+      </div>
+
+      <div class="api-grid reveal">
+        <div class="code-panel">
+          <div class="code-head">
+            <div class="tabs" role="tablist" aria-label="Request example language">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-lang="curl">cURL</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-lang="ts">TypeScript</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-lang="python">Python</button>
+            </div>
+            <button class="copy-btn" type="button" data-copy aria-label="Copy request example">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+
+          <div class="code-models" role="group" aria-label="Model field in the request">
+            <span class="label">model</span>
+            <button class="chip" type="button" data-model="paddleocr-vl-1.8" aria-pressed="true">paddleocr-vl-1.8</button>
+            <button class="chip" type="button" data-model="paddleocr-vl" aria-pressed="false">paddleocr-vl</button>
+            <button class="chip" type="button" data-model="minicpm-ocr" aria-pressed="false">minicpm-ocr</button>
+            <button class="chip" type="button" data-model="glm-ocr" aria-pressed="false">glm-ocr</button>
+          </div>
+
+<pre class="code" data-pane="curl"><code><span class="cmt"># BASE=https://beeocr.com/docxrouter</span>
+curl -X POST <span class="str">"$BASE/api/v1/parse"</span> \
+  -H <span class="str">"Authorization: Bearer $API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -H <span class="str">"Idempotency-Key: $IDEMPOTENCY_KEY"</span> \
+  -d '{
+    <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+    <span class="key">"content"</span>: [
+      {<span class="key">"type"</span>: <span class="str">"text"</span>,
+       <span class="key">"text"</span>: <span class="str">"Extract all content from this document, preserving layout"</span>},
+      {<span class="key">"type"</span>: <span class="str">"image"</span>,
+       <span class="key">"source"</span>: {<span class="key">"type"</span>: <span class="str">"url"</span>,
+                  <span class="key">"url"</span>: <span class="str">"https://example.com/report.png"</span>}}
+    ],
+    <span class="key">"options"</span>: {
+      <span class="key">"output_format"</span>: <span class="str">"markdown"</span>,
+      <span class="key">"include_bounding_boxes"</span>: <span class="kw">true</span>,
+      <span class="key">"include_images"</span>: <span class="kw">true</span>
+    }
+  }'
+</code></pre>
+
+<pre class="code" data-pane="ts" hidden><code><span class="kw">const</span> BASE = <span class="str">"https://beeocr.com/docxrouter/api/v1"</span>;
+
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">`${BASE}/parse`</span>, {
+  method: <span class="str">"POST"</span>,
+  headers: {
+    <span class="str">"Authorization"</span>: <span class="str">`Bearer ${API_KEY}`</span>,
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+    <span class="str">"Idempotency-Key"</span>: idempotencyKey,
+  },
+  body: JSON.stringify({
+    model: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+    content: [
+      {
+        type: <span class="str">"text"</span>,
+        text: <span class="str">"Extract all content from this document, preserving layout"</span>,
+      },
+      {
+        type: <span class="str">"image"</span>,
+        source: { type: <span class="str">"url"</span>, url: imageUrl },
+      },
+    ],
+    options: {
+      output_format: <span class="str">"markdown"</span>,
+      include_bounding_boxes: <span class="kw">true</span>,
+      include_images: <span class="kw">true</span>,
+    },
+  }),
+});
+
+<span class="kw">const</span> result = <span class="kw">await</span> response.json();
+console.log(result.content);         <span class="cmt">// Markdown joined across page projections</span>
+console.log(result.pages[<span class="num">0</span>].blocks);  <span class="cmt">// The structural master data</span>
+console.log(result.assets);          <span class="cmt">// Asset references (images etc.)</span>
+</code></pre>
+
+<pre class="code" data-pane="python" hidden><code><span class="kw">import</span> requests
+
+BASE = <span class="str">"https://beeocr.com/docxrouter/api/v1"</span>
+
+response = requests.post(
+    <span class="str">f"{BASE}/parse"</span>,
+    headers={<span class="str">"Authorization"</span>: <span class="str">f"Bearer {API_KEY}"</span>},
+    json={
+        <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+        <span class="key">"content"</span>: [
+            {
+                <span class="key">"type"</span>: <span class="str">"text"</span>,
+                <span class="key">"text"</span>: <span class="str">"Extract all content from this document, preserving layout"</span>,
+            },
+            {
+                <span class="key">"type"</span>: <span class="str">"image"</span>,
+                <span class="key">"source"</span>: {<span class="key">"type"</span>: <span class="str">"url"</span>, <span class="key">"url"</span>: image_url},
+            },
+        ],
+        <span class="key">"options"</span>: {
+            <span class="key">"output_format"</span>: <span class="str">"markdown"</span>,
+            <span class="key">"include_bounding_boxes"</span>: <span class="kw">True</span>,
+            <span class="key">"include_images"</span>: <span class="kw">True</span>,
+        },
+    },
+)
+
+result = response.json()
+print(result[<span class="str">"content"</span>])          <span class="cmt"># page projection</span>
+print(result[<span class="str">"pages"</span>][<span class="num">0</span>][<span class="str">"blocks"</span>])   <span class="cmt"># structural master data</span>
+</code></pre>
+          <p class="code-foot">The sync endpoint has a 120-second budget by default; use the async task endpoint for longer documents — the response schema is identical.</p>
+        </div>
+
+        <div class="res-panel">
+          <div class="res-head">
+            <span class="eyebrow">Response · unified-parse/v2</span>
+            <span class="mime">application/json</span>
+          </div>
+<pre class="res"><code>{
+  <span class="key">"id"</span>: <span class="str">"ocr-a27f289af006"</span>,
+  <span class="key">"object"</span>: <span class="str">"parse.result"</span>,
+  <span class="key">"schema"</span>: <span class="str">"unified-parse/v2"</span>,
+  <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+  <span class="key">"finish_reason"</span>: <span class="str">"stop"</span>,
+  <span class="key">"complete"</span>: <span class="bool">true</span>,
+  <span class="key">"pages"</span>: [{
+    <span class="key">"index"</span>: <span class="num">0</span>,
+    <span class="key">"number"</span>: <span class="num">1</span>,
+    <span class="key">"size"</span>: { <span class="key">"width"</span>: <span class="num">1191</span>, <span class="key">"height"</span>: <span class="num">1684</span>,
+              <span class="key">"unit"</span>: <span class="str">"px"</span> },
+    <span class="key">"markdown"</span>: <span class="str">"# Q3 business results\n\nDuring the period…"</span>,
+    <span class="key">"blocks"</span>: [
+      { <span class="key">"id"</span>: <span class="str">"p0-b0"</span>, <span class="key">"type"</span>: <span class="str">"title"</span>,
+        <span class="key">"bbox"</span>: [<span class="num">110</span>, <span class="num">21</span>, <span class="num">1162</span>, <span class="num">75</span>],
+        <span class="key">"reading_order"</span>: <span class="num">0</span>,
+        <span class="key">"content"</span>: { <span class="key">"text"</span>: <span class="str">"Q3 business results"</span> } },
+      { <span class="key">"id"</span>: <span class="str">"p0-b1"</span>, <span class="key">"type"</span>: <span class="str">"table"</span>,
+        <span class="key">"bbox"</span>: [<span class="num">110</span>, <span class="num">118</span>, <span class="num">880</span>, <span class="num">380</span>],
+        <span class="key">"reading_order"</span>: <span class="num">1</span>,
+        <span class="key">"content"</span>: { <span class="key">"html"</span>: <span class="str">"&lt;table&gt;…&lt;/table&gt;"</span> },
+        <span class="key">"asset_ids"</span>: [] }
+    ]
+  }],
+  <span class="key">"assets"</span>: [],
+  <span class="key">"content"</span>: <span class="str">"# Q3 business results\n\nDuring the period…"</span>,
+  <span class="key">"usage"</span>: {
+    <span class="key">"prompt_tokens"</span>: <span class="num">1024</span>,
+    <span class="key">"completion_tokens"</span>: <span class="num">2048</span>,
+    <span class="key">"pages_processed"</span>: <span class="num">1</span>
+  },
+  <span class="key">"billing"</span>: {
+    <span class="key">"billable"</span>: <span class="bool">true</span>, <span class="key">"units"</span>: <span class="num">1</span>, <span class="key">"unit"</span>: <span class="str">"document"</span>
+  },
+  <span class="key">"warnings"</span>: []
+}
+</code></pre>
+        </div>
+      </div>
+
+      <div class="async-strip reveal">
+        <div class="async-step">
+          <div class="step-no">01 · Submit</div>
+          <div class="step-cmd">POST /v1/async/parse</div>
+          <p class="step-note">An Idempotency-Key is required; returns 202 with a job_id. Upload large files as file_id first, then reference them.</p>
+        </div>
+        <div class="async-step">
+          <div class="step-no">02 · Poll</div>
+          <div class="step-cmd">GET /v1/async/parse/{job_id}</div>
+          <p class="step-note">Back off per the Retry-After header; converges across five states: queued / running / succeeded / failed / cancelled.</p>
+        </div>
+        <div class="async-step">
+          <div class="step-no">03 · Fetch</div>
+          <div class="step-cmd">GET /v1/async/parse/{job_id}/result</div>
+          <p class="step-note">Returns 200 only when succeeded and the result is ready; the schema is identical to the sync unified-parse/v2.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 02 Model Matrix
+       ================================================================== -->
+  <section class="section" id="models">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 02</span><span class="dash" aria-hidden="true"></span><span>Model Matrix</span></div>
+        <h2 class="display-lg">Pick per need — no re-integration</h2>
+        <p>Each model has its strengths: some are steadier on formulas and three-line tables, some excel at handwriting and seals, some suit dense multi-page layouts. Swap them by changing one field.</p>
+      </div>
+
+      <div class="grid-lines cols-2 cols-4 reveal">
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">PaddleOCR-VL<span class="new">New</span></h3>
+            <span class="ver">v1.8</span>
+          </div>
+          <p class="vendor">Baidu · PaddleOCR</p>
+          <p class="summary">Optimized end-to-end for photographed pages with warped geometry and rare characters. PP-DocLayoutV4 regresses quadrilateral bounds directly, cutting layout cascade errors at the source; OmniDocBench v1.6 composite 97.44.</p>
+          <dl class="facts">
+            <div><dt>Model size</dt><dd>0.9B</dd></div>
+            <div><dt>Recognition languages</dt><dd>109</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">PaddleOCR-VL</h3>
+            <span class="ver">v1.6</span>
+          </div>
+          <p class="vendor">Baidu · PaddleOCR</p>
+          <p class="summary">A mature, stable general-purpose choice. 0.9B covering text, formulas, tables, charts and seals; OmniDocBench v1.6 at 96.33, with clearly improved recognition of classical texts and rare characters.</p>
+          <dl class="facts">
+            <div><dt>Model size</dt><dd>0.9B</dd></div>
+            <div><dt>Recognition languages</dt><dd>109</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">MiniCPM-OCR</h3>
+            <span class="ver">v1.0</span>
+          </div>
+          <p class="vendor">OpenBMB · ModelBest</p>
+          <p class="summary">Purpose-built for scans, photos, curved, skewed and re-shot pages; Real5-OmniDocBench 93.68. The companion Jev judge model provides calibrated confidence for results.</p>
+          <dl class="facts">
+            <div><dt>Model size</dt><dd>1.3B</dd></div>
+            <div><dt>Recognition languages</dt><dd>ZH, EN</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">GLM-OCR</h3>
+            <span class="ver">v1.0</span>
+          </div>
+          <p class="vendor">Zhipu AI</p>
+          <p class="summary">A lightweight professional model; 0.9B tops OmniDocBench V1.5 (94.62). Steady on handwriting, tables and stamped receipts; multi-token prediction lifts throughput by roughly 50%.</p>
+          <dl class="facts">
+            <div><dt>Model size</dt><dd>0.9B</dd></div>
+            <div><dt>Recognition languages</dt><dd>8</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="matrix-wrap reveal">
+        <table class="matrix">
+          <caption class="sr-only">Coverage levels of eight recognition capabilities across models</caption>
+          <thead>
+            <tr>
+              <th scope="col">Capability <span class="sub">capability</span></th>
+              <th scope="col">PaddleOCR-VL-1.8<span class="sub">0.9B</span></th>
+              <th scope="col">PaddleOCR-VL-1.6<span class="sub">0.9B</span></th>
+              <th scope="col">MiniCPM-OCR<span class="sub">1.3B</span></th>
+              <th scope="col">GLM-OCR<span class="sub">0.9B</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Layout detection<span class="hint">region localization, reading order</span></th>
+              <td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td></tr>
+            <tr><th scope="row">Text recognition<span class="hint">body, headings and multilingual</span></th>
+              <td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td></tr>
+            <tr><th scope="row">Table recognition<span class="hint">spanned rows/columns, borderless</span></th>
+              <td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td></tr>
+            <tr><th scope="row">Formula recognition<span class="hint">LaTeX output</span></th>
+              <td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td></tr>
+            <tr><th scope="row">Chart parsing<span class="hint">bar, line, pie</span></th>
+              <td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-2">Specialist</span></td><td><span class="mark mark-1">Supported</span></td><td><span class="mark mark-0">Undeclared</span></td></tr>
+            <tr><th scope="row">Handwriting recognition<span class="hint">notes, annotations, signatures</span></th>
+              <td><span class="mark mark-1">Supported</span></td><td><span class="mark mark-1">Supported</span></td><td><span class="mark mark-0">Undeclared</span></td><td><span class="mark mark-2">Specialist</span></td></tr>
+            <tr><th scope="row">Chemical formulas<span class="hint">equations with sub/superscripts</span></th>
+              <td><span class="mark mark-0">Undeclared</span></td><td><span class="mark mark-0">Undeclared</span></td><td><span class="mark mark-0">Undeclared</span></td><td><span class="mark mark-0">Undeclared</span></td></tr>
+            <tr><th scope="row">Checkbox recognition<span class="hint">checked states and controls</span></th>
+              <td><span class="mark mark-1">Supported</span></td><td><span class="mark mark-1">Supported</span></td><td><span class="mark mark-0">Undeclared</span></td><td><span class="mark mark-0">Undeclared</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="matrix-hint">← scroll horizontally to view all 4 models →</p>
+      <div class="matrix-legend reveal">
+        <span><span class="mark mark-2">Specialist</span> Officially stated and a core strength</span>
+        <span><span class="mark mark-1">Supported</span> Supported but no separate metric</span>
+        <span><span class="mark mark-0">Undeclared</span> Not published or not covered</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 03 Hard Elements
+       ================================================================== -->
+  <section class="section" id="elements">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 03</span><span class="dash" aria-hidden="true"></span><span>Hard Elements</span></div>
+        <h2 class="display-lg">Tables, formulas, equations &amp; charts</h2>
+        <p>These elements decide whether a document can truly be "read". DocXRouter turns them into searchable, reusable structure instead of an uneditable wall of text.</p>
+      </div>
+
+      <div class="grid-lines cols-2 reveal">
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">Complex tables</h3><span class="eyebrow">Source → structure</span></div>
+          <p class="note">Headers, units and merge semantics are kept as structured tables, ready for direct ingestion.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.4em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-caption" style="text-align:left;">Table 2 Quarterly business indicators</div>
+                <table class="doc-table doc-table-three-line">
+                  <thead><tr><th>Quarter</th><th>Revenue (¥100M)</th><th>YoY</th><th>Gross margin</th></tr></thead>
+                  <tbody>
+                    <tr><td>26Q1</td><td>14.9</td><td>+12.1%</td><td>40.8%</td></tr>
+                    <tr><td>26Q2</td><td>17.1</td><td>+18.6%</td><td>41.0%</td></tr>
+                    <tr><td>26Q3</td><td>18.6</td><td>+21.4%</td><td>41.2%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.html</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+            <table class="table-out">
+              <thead><tr><th>Quarter</th><th>Revenue (¥100M)</th><th>YoY</th><th>Gross margin</th></tr></thead>
+              <tbody>
+                <tr><td>26Q1</td><td>14.9</td><td>+12.1%</td><td>40.8%</td></tr>
+                <tr><td>26Q2</td><td>17.1</td><td>+18.6%</td><td>41.0%</td></tr>
+                <tr><td>26Q3</td><td>18.6</td><td>+21.4%</td><td>41.2%</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">Cell text is normalized: thousands separators, percent signs and parenthesized negatives keep their original convention.</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">Math formulas</h3><span class="eyebrow">Source → structure</span></div>
+          <p class="note">Multi-line expressions, fractions and integrals become LaTeX, reproducible in any editor.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.8em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-formula">
+                  <span class="math">
+                    <span class="int">∫</span><span class="lim"><span>∞</span><span>0</span></span>
+                    <span>e<sup>−x<sup>2</sup></sup></span><span class="op">d</span><span>x</span>
+                    <span class="op">=</span>
+                    <span class="frac"><span class="num">√π</span><span class="den">2</span></span>
+                  </span>
+                  <span class="label">(3)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.latex</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+<pre><code>$$
+\int_{0}^{\infty} e^{-x^{2}}\,\mathrm{d}x
+  = \frac{\sqrt{\pi}}{2}
+$$</code></pre>
+            <p class="hint">Superscript and subscript levels and escaping are preserved; the number (3) becomes a separate label field.</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">Chemical equations</h3><span class="eyebrow">Source → structure</span></div>
+          <p class="note">Reaction conditions, gas and precipitate symbols are never lost; sub/superscript levels stay intact.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:2em 1.6em;">
+              <div class="doc-content">
+                <div class="rxn">
+                  <span>2KMnO<sub>4</sub></span>
+                  <span class="rxn-arrow"><b>△</b><i></i></span>
+                  <span>K<sub>2</sub>MnO<sub>4</sub> + MnO<sub>2</sub> + O<sub>2</sub>↑</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.text</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+<pre><code>{
+  "reactants": "2KMnO₄",
+  "products": "K₂MnO₄ + MnO₂ + O₂↑",
+  "condition": "△"
+}</code></pre>
+            <p class="hint">Conditions and gas symbols stay in the same record, making reaction-based retrieval easy.</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">Charts</h3><span class="eyebrow">Source → structure</span></div>
+          <p class="note">Bar and line charts become data tables, so numbers can be verified and cited.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.4em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-caption" style="text-align:left;">Figure 3 Quarterly revenue (¥100M)</div>
+                <div class="bars" aria-hidden="true">
+                  <div class="bar"><b>14.9</b><i style="height:72%"></i></div>
+                  <div class="bar"><b>17.1</b><i style="height:83%"></i></div>
+                  <div class="bar"><b>18.6</b><i style="height:91%"></i></div>
+                </div>
+                <div class="bars-axis" aria-hidden="true"><span>26Q1</span><span>26Q2</span><span>26Q3</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → chart → data table</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+            <table class="table-out">
+              <thead><tr><th>Quarter</th><th>Revenue (¥100M)</th></tr></thead>
+              <tbody>
+                <tr><td>26Q1</td><td>14.9</td></tr>
+                <tr><td>26Q2</td><td>17.1</td></tr>
+                <tr><td>26Q3</td><td>18.6</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">Series names, units and category axes are kept; the caption is filled back in.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 04 Scenarios
+       ================================================================== -->
+  <section class="section" id="scenarios">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 04</span><span class="dash" aria-hidden="true"></span><span>Scenarios</span></div>
+        <h2 class="display-lg">From academic papers to historical archives</h2>
+        <p>Messy scans and photos all end up as the same structured content. Eight scenario categories ship with built-in synthetic samples — runnable in the console without any API key.</p>
+      </div>
+
+      <div class="grid-lines cols-2 cols-4 reveal">
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl title"></div>
+                  <div class="tl w40 center" style="height:.34em"></div>
+                  <div class="tl tall w60"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w88"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-fig" style="height:2.2em"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w60"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Academic literature</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Papers, preprints, technical reports</p>
+          <ul class="tags"><li>Math formulas</li><li>Three-line tables</li><li>Multi-column layout</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-report" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w72" style="margin-left:0; border-left:.2em solid #1d4e9e; padding-left:.3em;"></div>
+                  <div class="tl w40" style="height:.34em"></div>
+                  <div class="sk-table">
+                    <b></b><b></b><b></b>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="sk-bars" style="height:2em"><i style="height:40%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:70%"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Research &amp; financial reports</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Listed-company reports, industry research</p>
+          <ul class="tags"><li>Dense tables</li><li>Statistical charts</li><li>Footnotes</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-news" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w88" style="margin-left:0; border-bottom:.14em solid #1a1914; padding-bottom:.2em;"></div>
+                  <div class="tl w40" style="height:.3em"></div>
+                  <div class="tl cols">
+                    <i><b></b><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b></i>
+                  </div>
+                  <div class="tl w72" style="margin-top:.5em"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Newspapers</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Dense multi-column text, complex heading hierarchy</p>
+          <ul class="tags"><li>Multi-column</li><li>Captions</li><li>Mastheads</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-exam" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl title"></div>
+                  <div class="tl tall w60"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w88"></div>
+                  <div class="sk-options"><b></b><b></b><b></b><b></b></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-fig" style="height:1.6em"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Exam papers</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">School, entrance and competition exams</p>
+          <ul class="tags"><li>Stems</li><li>Options</li><li>Chemical formulas</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-magazine" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w88" style="margin-left:0"></div>
+                  <div class="tl cols">
+                    <i><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b></i>
+                  </div>
+                  <div class="sk-quote">Quote</div>
+                  <div class="tl w88"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Magazines</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Color layouts, mixed text and images</p>
+          <ul class="tags"><li>Mixed media</li><li>Pull quotes</li><li>Figures</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-notebook" style="font-size:3.5cqw; padding:1.4em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl w72 sk-hw"></div>
+                  <div class="tl w88 sk-hw"></div>
+                  <div class="tl w95 sk-hw"></div>
+                  <div class="tl w60 sk-hw"></div>
+                  <div class="sk-fig sk-hw" style="height:2em"></div>
+                  <div class="tl w80 sk-hw" style="width:80%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Handwritten notes</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Class notes, lab records</p>
+          <ul class="tags"><li>Handwriting</li><li>Corrections</li><li>Sketches</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-aged" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="sk-vert">民國二十六年契約</div>
+                  <div class="tl w60"></div>
+                  <div class="tl w72"></div>
+                  <div class="tl w88"></div>
+                  <div class="tl w60"></div>
+                  <div class="sk-stamp">契約</div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Historical documents</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Classical texts, archives, deeds</p>
+          <ul class="tags"><li>Vertical text</li><li>Seals</li><li>Rare characters</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-report" style="font-size:3.5cqw; padding:1.4em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w60" style="margin-left:0"></div>
+                  <div class="tl w95"></div>
+                  <div class="sk-table" style="grid-template-columns:1.4fr 1fr;">
+                    <b></b><b></b>
+                    <span></span><span></span>
+                    <span></span><span></span>
+                  </div>
+                  <div class="tl w88"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-stamp" style="font-size:.9em">Approved</div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">Receipts &amp; forms</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">Invoices, contracts, approval forms</p>
+          <ul class="tags"><li>Red stamps</li><li>Forms</li><li>Key fields</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 05 Routing Architecture
+       ================================================================== -->
+  <section class="section" id="architecture">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 05</span><span class="dash" aria-hidden="true"></span><span>Routing Architecture</span></div>
+        <h2 class="display-lg">Request in, structure out</h2>
+        <p>The routing layer handles validation, model dispatch, timeout control and fallback; differences between models are confined to one adapter file, so adding a model never touches caller code.</p>
+      </div>
+
+      <div class="arch reveal">
+        <div class="arch-card">
+          <div class="step eyebrow"><span class="no">01</span><span>Request</span></div>
+          <p class="api">POST /v1/parse</p>
+          <ul>
+            <li><b>model</b><span>Model ID or alias; decides which engine to route to</span></li>
+            <li><b>content</b><span>One image / file document block, optionally with a text instruction</span></li>
+            <li><b>options</b><span>Output format, coordinates, line-level, images and page range</span></li>
+            <li><b>response_schema</b><span>Optional: JSON Schema for structured extraction</span></li>
+            <li><b>stream</b><span>true with Accept: text/event-stream switches to SSE</span></li>
+          </ul>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+
+        <div class="arch-card routing">
+          <div class="step eyebrow"><span class="no">02</span><span>Routing</span></div>
+          <p class="desc">Dispatched to the matching adapter by <code>model</code>; prompts, parameter trimming and response structure stay identical.</p>
+          <ul class="adapters">
+            <li><span>PaddleOCR-VL-1.8</span><span class="env">DOCXROUTER_PADDLEOCR_VL_1_8_*</span></li>
+            <li><span>PaddleOCR-VL-1.6</span><span class="env">DOCXROUTER_PADDLEOCR_VL_*</span></li>
+            <li><span>MiniCPM-OCR</span><span class="env">DOCXROUTER_MINICPM_OCR_*</span></li>
+            <li><span>GLM-OCR</span><span class="env">DOCXROUTER_GLM_OCR_*</span></li>
+          </ul>
+          <p class="arch-note">Unified parse gateway · 120-second sync budget · long documents go through the async task endpoint</p>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+
+        <div class="arch-card">
+          <div class="step eyebrow"><span class="no">03</span><span>Response</span></div>
+          <p class="api">UnifiedParseResult</p>
+          <ul>
+            <li><b>content</b><span>Page projections joined per output_format</span></li>
+            <li><b>pages[]</b><span>Page number, size, projected text and blocks[]</span></li>
+            <li><b>blocks[]</b><span>Structural master data: type · bbox · content · asset_ids</span></li>
+            <li><b>assets[]</b><span>uri / base64 for binary resources such as images</span></li>
+            <li><b>usage / billing</b><span>Token, page, byte counts and billing summary</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       CTA
+       ================================================================== -->
+  <section class="cta">
+    <div class="shell">
+      <div class="cta-box frame-corners reveal">
+        <p class="eyebrow">Get started</p>
+        <h2 class="display-lg">Turn scans into searchable, reusable structured content</h2>
+        <p>The console ships with synthetic sample documents for 8 scenario categories — the full flow works without any API key; once model upstreams are configured, the same endpoint returns real parsing results.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+            Open the console
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="#api">See the API example</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="../">
+        <img src="../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name"><b>DocXRouter</b><span>doc parsing router</span></span>
+      </a>
+      <p>A unified document intelligence platform. One request body, one response schema — switch and compare mainstream parsing models on demand.</p>
+      <p class="meta">Without configured model upstreams, the console runs on the demo engine.</p>
+    </div>
+
+    <div class="footer-cols">
+      <div>
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#api">Unified API</a></li>
+          <li><a href="#models">Model Matrix</a></li>
+          <li><a href="#scenarios">Scenarios</a></li>
+          <li><a href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">Live console</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Models</h3>
+        <ul>
+          <li><a href="#models">PaddleOCR-VL-1.8</a></li>
+          <li><a href="#models">PaddleOCR-VL-1.6</a></li>
+          <li><a href="#models">MiniCPM-OCR</a></li>
+          <li><a href="#models">GLM-OCR</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://github.com/docmore/docxrouter-land" target="_blank" rel="noopener">Source repository</a></li>
+          <li><a href="#architecture">Routing architecture</a></li>
+          <li><a href="#elements">Hard elements</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="shell inner">
+      <span>© 2026 DocXRouter</span>
+      <span>Static site · GitHub Pages · Zero runtime dependencies</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

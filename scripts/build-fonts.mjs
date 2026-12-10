@@ -1,6 +1,6 @@
 /**
  * 构建站点字体子集（无需构建步骤，产物直接提交）：
- *  1. 扫描 index.html / 404.html 中实际出现的字符，对 Noto Serif SC 做子集化；
+ *  1. 扫描 index.html / 404.html / en/index.html 中实际出现的字符，对 Noto Serif SC 做子集化；
  *  2. 复制 IBM Plex Sans / Mono 的 latin 子集。
  * 字体源与 subset-font 复用同级 docxrouter 项目的 node_modules。
  *
@@ -48,6 +48,7 @@ async function collectCharset() {
   for (const ch of punctuation) chars.add(ch);
 
   const files = (await readdir(root)).filter((name) => name.endsWith(".html"));
+  files.push(path.join("en", "index.html"));
   for (const name of files) {
     const text = await readFile(path.join(root, name), "utf8");
     for (const ch of text) {

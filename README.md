@@ -4,16 +4,19 @@ DocXRouter 的产品主页，纯静态：一个 `index.html` + 一份手写 CSS 
 
 内容来自 `docxrouter`（Next.js 站点）的落地页：统一 parse 接口、四个已接入模型的矩阵、高难度元素对照、八类场景与路由架构。设计与品牌沿用同一套令牌（纸面白 / 冷调墨色 / 单一主蓝 `#1668E3`、宋体展示标题、IBM Plex 等宽眉题）。
 
+站点提供**中英双语**：中文在根路径（`/`），英文在 `/en/`。两版为独立 HTML 页面，通过 `rel="alternate" hreflang` 互链，头部与移动抽屉里各有语言切换入口；不依赖 JS 切换，禁用 JS 时两版内容都完整可见。英文展示标题使用西文衬线栈（宋体子集只含汉字），见 `site.css` 中 `html[lang="en"]` 的 `--serif` 覆盖。
+
 ## 目录
 
 ```
 docxrouter-pages/
-├── index.html                 主页（全部内容）
-├── 404.html                   404 页（样式内联，任意路径深度都能正常渲染）
+├── index.html                 中文主页（全部内容）
+├── en/index.html              英文主页（资产引用 ../assets/）
+├── 404.html                   404 页（样式内联，任意路径深度都能正常渲染，含英文版入口）
 ├── .nojekyll                  关闭 Jekyll，保证下划线开头的文件也能发布
 ├── assets/
-│   ├── css/site.css           站点样式（令牌、文档纸张、代码面板、响应式）
-│   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场
+│   ├── css/site.css           站点样式（令牌、文档纸张、代码面板、响应式、英文字体栈）
+│   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场（文案按页面语言取词）
 │   ├── fonts/                 按本站字符子集化的宋体 + IBM Plex latin 子集
 │   └── img/logo.svg           品牌标记
 └── scripts/build-fonts.mjs    字体子集构建（改文案后重跑）
@@ -72,13 +75,14 @@ git push -u origin main
 
 | 想改什么 | 改哪里 |
 | --- | --- |
-| 首屏文案、数字、按钮 | `index.html` 的 `.hero` 区块 |
-| 控制台里的模型名称/大小/备注 | `assets/js/site.js` 顶部 `MODELS` |
-| 请求示例三种语言 | `index.html` 中 `data-pane="curl\|ts\|python"` 的三段 `<pre>` |
-| 响应示例字段 | `index.html` 中 `<pre class="res">` |
-| 模型卡片与能力矩阵 | `index.html` 的 `#models` 区块 |
-| 元素对照、场景卡 | `index.html` 的 `#elements`、`#scenarios` |
-| 配色与字号 | `assets/css/site.css` 顶部 `:root` 令牌 |
+| 首屏文案、数字、按钮 | `index.html` / `en/index.html` 的 `.hero` 区块（**改中文记得同步英文**） |
+| 控制台里的模型名称/大小/备注 | `assets/js/site.js` 顶部 `MODELS`（note 为 zh/en 双语对象） |
+| 请求示例三种语言 | 两版 `index.html` 中 `data-pane="curl\|ts\|python"` 的三段 `<pre>` |
+| 响应示例字段 | 两版 `index.html` 中 `<pre class="res">` |
+| 模型卡片与能力矩阵 | 两版 `index.html` 的 `#models` 区块 |
+| 元素对照、场景卡 | 两版 `index.html` 的 `#elements`、`#scenarios` |
+| 语言切换入口与 hreflang | 两版 `index.html` 头部 `.header-actions` / `.drawer-foot` 与 `<head>` 的 `link rel="alternate"` |
+| 配色与字号 | `assets/css/site.css` 顶部 `:root` 令牌；英文标题字体栈在 `html[lang="en"]` |
 
 模型能力等级沿用源站的判定口径：**专项**（官方明确且为强项）、**支持**（支持但未单列指标）、**未声明**（未公开或未覆盖）。
 

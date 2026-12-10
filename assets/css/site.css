@@ -92,6 +92,12 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* 英文版：展示标题改用西文衬线栈（宋体子集只含汉字，不含拉丁字形） */
+html[lang="en"] {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", "Noto Serif", serif;
+}
+
 *,
 *::before,
 *::after {
@@ -489,6 +495,29 @@ pre {
 .menu-btn svg {
   width: 17px;
   height: 17px;
+}
+
+/* 语言切换 */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+.lang-switch:hover {
+  color: var(--seal);
+  border-color: var(--seal);
+  background: var(--seal-soft);
 }
 
 /* 移动端抽屉 */

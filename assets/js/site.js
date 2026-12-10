@@ -10,10 +10,49 @@
   "use strict";
 
   var MODELS = {
-    "paddleocr-vl-1.8": { size: "0.9B", ver: "1.8", note: "三线表 · 编号公式 · 双栏排版" },
-    "paddleocr-vl": { size: "0.9B", ver: "1.6", note: "古籍生僻字 · 印章 · 图表" },
-    "minicpm-ocr": { size: "1.3B", ver: "1.0", note: "拍照畸变 · 表格 · Jev 判别" },
-    "glm-ocr": { size: "0.9B", ver: "1.0", note: "手写体 · 印章票据 · 多语种" }
+    "paddleocr-vl-1.8": {
+      size: "0.9B",
+      ver: "1.8",
+      note: {
+        zh: "三线表 · 编号公式 · 双栏排版",
+        en: "Three-line table · numbered formulas · two-column layout"
+      }
+    },
+    "paddleocr-vl": {
+      size: "0.9B",
+      ver: "1.6",
+      note: {
+        zh: "古籍生僻字 · 印章 · 图表",
+        en: "Classical rare characters · seals · charts"
+      }
+    },
+    "minicpm-ocr": {
+      size: "1.3B",
+      ver: "1.0",
+      note: {
+        zh: "拍照畸变 · 表格 · Jev 判别",
+        en: "Photo distortion · tables · Jev judging"
+      }
+    },
+    "glm-ocr": {
+      size: "0.9B",
+      ver: "1.0",
+      note: {
+        zh: "手写体 · 印章票据 · 多语种",
+        en: "Handwriting · stamped receipts · multilingual"
+      }
+    }
+  };
+
+  /* 页面语言：zh（中文页）/ en（英文页） */
+  var LANG =
+    document.documentElement.lang && document.documentElement.lang.indexOf("en") === 0
+      ? "en"
+      : "zh";
+
+  var STRINGS = {
+    zh: { copy: "复制", copied: "已复制", manual: "请手动选择" },
+    en: { copy: "Copy", copied: "Copied", manual: "Select manually" }
   };
 
   var $ = function (sel, root) {
@@ -43,7 +82,7 @@
     if (consoleModel) consoleModel.textContent = id;
     if (consoleSize) consoleSize.textContent = info.size;
     if (consoleVer) consoleVer.textContent = info.ver;
-    if (consoleNote) consoleNote.textContent = info.note;
+    if (consoleNote) consoleNote.textContent = info.note[LANG];
 
     $$("[data-snippet-model]").forEach(function (el) {
       el.textContent = id;
@@ -97,18 +136,19 @@
       if (!pane) return;
       var text = pane.textContent;
       var label = $("[data-copy-label]", copyBtn);
+      var s = STRINGS[LANG];
       var done = function () {
-        if (label) label.textContent = "已复制";
+        if (label) label.textContent = s.copied;
         copyBtn.dataset.copied = "true";
         setTimeout(function () {
-          if (label) label.textContent = "复制";
+          if (label) label.textContent = s.copy;
           delete copyBtn.dataset.copied;
         }, 1600);
       };
       var fail = function () {
-        if (label) label.textContent = "请手动选择";
+        if (label) label.textContent = s.manual;
         setTimeout(function () {
-          if (label) label.textContent = "复制";
+          if (label) label.textContent = s.copy;
         }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
