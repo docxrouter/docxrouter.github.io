@@ -4,7 +4,9 @@ DocXRouter 的产品主页，纯静态：一个 `index.html` + 一份手写 CSS 
 
 内容来自 `docxrouter`（Next.js 站点）的落地页：统一 parse 接口、四个已接入模型的矩阵、高难度元素对照、八类场景与路由架构。设计与品牌沿用同一套令牌（纸面白 / 冷调墨色 / 单一主蓝 `#1668E3`、宋体展示标题、IBM Plex 等宽眉题）。
 
-站点提供**中英双语**：中文在根路径（`/`），英文在 `/en/`。两版为独立 HTML 页面，通过 `rel="alternate" hreflang` 互链，头部与移动抽屉里各有语言切换入口；不依赖 JS 切换，禁用 JS 时两版内容都完整可见。英文展示标题使用西文衬线栈（宋体子集只含汉字），见 `site.css` 中 `html[lang="en"]` 的 `--serif` 覆盖。
+站点提供**中 / 英 / 日 / 韩四种语言**：中文在根路径（`/`），其余在 `/en/`、`/ja/`、`/ko/`。四版都是独立 HTML 页面，通过 `rel="alternate" hreflang` 互链（含 `x-default`），头部与移动抽屉各有四语切换器；不依赖 JS 切换，禁用 JS 时各版内容都完整可见。
+
+展示标题按语言分字体栈：中文用子集化宋体，英文用西文衬线，日文用 Hiragino / Yu Mincho，韩文用 Nanum Myeongjo / Batang，见 `site.css` 中 `html[lang="..."]` 的 `--serif` / `--sans` 覆盖。日/韩页不预载也不使用宋体子集，因此字体子集仍只按中文页字符生成。
 
 ## 目录
 
@@ -12,12 +14,14 @@ DocXRouter 的产品主页，纯静态：一个 `index.html` + 一份手写 CSS 
 docxrouter-pages/
 ├── index.html                 中文主页（全部内容）
 ├── en/index.html              英文主页（资产引用 ../assets/）
-├── 404.html                   404 页（样式内联，任意路径深度都能正常渲染，含英文版入口）
+├── ja/index.html              日文主页（资产引用 ../assets/）
+├── ko/index.html              韩文主页（资产引用 ../assets/）
+├── 404.html                   404 页（样式内联，任意路径深度都能正常渲染，含四语入口）
 ├── .nojekyll                  关闭 Jekyll，保证下划线开头的文件也能发布
 ├── assets/
 │   ├── css/site.css           站点样式（令牌、文档纸张、代码面板、响应式、英文字体栈）
-│   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场（文案按页面语言取词）
-│   ├── fonts/                 按本站字符子集化的宋体 + IBM Plex latin 子集
+│   ├── js/site.js             交互：模型切换、代码标签页、复制、抽屉、入场（备注/文案按页面语言取词）
+│   ├── fonts/                 按中文页字符子集化的宋体 + IBM Plex latin 子集
 │   └── img/logo.svg           品牌标记
 └── scripts/build-fonts.mjs    字体子集构建（改文案后重跑）
 ```
@@ -75,14 +79,14 @@ git push -u origin main
 
 | 想改什么 | 改哪里 |
 | --- | --- |
-| 首屏文案、数字、按钮 | `index.html` / `en/index.html` 的 `.hero` 区块（**改中文记得同步英文**） |
-| 控制台里的模型名称/大小/备注 | `assets/js/site.js` 顶部 `MODELS`（note 为 zh/en 双语对象） |
-| 请求示例三种语言 | 两版 `index.html` 中 `data-pane="curl\|ts\|python"` 的三段 `<pre>` |
-| 响应示例字段 | 两版 `index.html` 中 `<pre class="res">` |
-| 模型卡片与能力矩阵 | 两版 `index.html` 的 `#models` 区块 |
-| 元素对照、场景卡 | 两版 `index.html` 的 `#elements`、`#scenarios` |
-| 语言切换入口与 hreflang | 两版 `index.html` 头部 `.header-actions` / `.drawer-foot` 与 `<head>` 的 `link rel="alternate"` |
-| 配色与字号 | `assets/css/site.css` 顶部 `:root` 令牌；英文标题字体栈在 `html[lang="en"]` |
+| 首屏文案、数字、按钮 | 四版 `index.html` 的 `.hero` 区块（**改文案记得四语同步**） |
+| 控制台里的模型名称/大小/备注 | `assets/js/site.js` 顶部 `MODELS`（note 为 zh/en/ja/ko 四语对象） |
+| 请求示例三种语言 | 四版 `index.html` 中 `data-pane="curl\|ts\|python"` 的三段 `<pre>`（代码各版保持一致） |
+| 响应示例字段 | 四版 `index.html` 中 `<pre class="res">` |
+| 模型卡片与能力矩阵 | 四版 `index.html` 的 `#models` 区块 |
+| 元素对照、场景卡 | 四版 `index.html` 的 `#elements`、`#scenarios` |
+| 语言切换入口与 hreflang | 四版 `index.html` 头部 `.header-actions` / `.drawer-foot` 与 `<head>` 的 `link rel="alternate"` |
+| 配色与字号 | `assets/css/site.css` 顶部 `:root` 令牌；各语言标题字体栈在 `html[lang="..."]` |
 
 模型能力等级沿用源站的判定口径：**专项**（官方明确且为强项）、**支持**（支持但未单列指标）、**未声明**（未公开或未覆盖）。
 

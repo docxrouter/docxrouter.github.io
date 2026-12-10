@@ -15,7 +15,9 @@
       ver: "1.8",
       note: {
         zh: "三线表 · 编号公式 · 双栏排版",
-        en: "Three-line table · numbered formulas · two-column layout"
+        en: "Three-line table · numbered formulas · two-column layout",
+        ja: "3本線表 · 番号付き数式 · 2段組レイアウト",
+        ko: "3선 표 · 번호가 붙은 수식 · 2단 레이아웃"
       }
     },
     "paddleocr-vl": {
@@ -23,7 +25,9 @@
       ver: "1.6",
       note: {
         zh: "古籍生僻字 · 印章 · 图表",
-        en: "Classical rare characters · seals · charts"
+        en: "Classical rare characters · seals · charts",
+        ja: "古典籍の希少文字 · 印章 · グラフ",
+        ko: "고전 문헌 희소 문자 · 도장 · 차트"
       }
     },
     "minicpm-ocr": {
@@ -31,7 +35,9 @@
       ver: "1.0",
       note: {
         zh: "拍照畸变 · 表格 · Jev 判别",
-        en: "Photo distortion · tables · Jev judging"
+        en: "Photo distortion · tables · Jev judging",
+        ja: "写真の歪み · 表 · Jev 判定",
+        ko: "사진 왜곡 · 표 · Jev 판별"
       }
     },
     "glm-ocr": {
@@ -39,20 +45,28 @@
       ver: "1.0",
       note: {
         zh: "手写体 · 印章票据 · 多语种",
-        en: "Handwriting · stamped receipts · multilingual"
+        en: "Handwriting · stamped receipts · multilingual",
+        ja: "手書き · 印章付き伝票 · 多言語",
+        ko: "필기체 · 도장 영수증 · 다국어"
       }
     }
   };
 
-  /* 页面语言：zh（中文页）/ en（英文页） */
-  var LANG =
-    document.documentElement.lang && document.documentElement.lang.indexOf("en") === 0
-      ? "en"
-      : "zh";
+  /* 页面语言：zh（中文页）/ en / ja / ko */
+  var htmlLang = document.documentElement.lang || "";
+  var LANG = /^ja/i.test(htmlLang)
+    ? "ja"
+    : /^ko/i.test(htmlLang)
+      ? "ko"
+      : /^en/i.test(htmlLang)
+        ? "en"
+        : "zh";
 
   var STRINGS = {
     zh: { copy: "复制", copied: "已复制", manual: "请手动选择" },
-    en: { copy: "Copy", copied: "Copied", manual: "Select manually" }
+    en: { copy: "Copy", copied: "Copied", manual: "Select manually" },
+    ja: { copy: "コピー", copied: "コピーしました", manual: "手動で選択してください" },
+    ko: { copy: "복사", copied: "복사됨", manual: "수동으로 선택하세요" }
   };
 
   var $ = function (sel, root) {

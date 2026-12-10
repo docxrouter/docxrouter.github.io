@@ -13,11 +13,28 @@
 <link rel="apple-touch-icon" href="assets/img/logo.svg">
 <link rel="alternate" hreflang="zh-Hans" href="https://docxrouter.github.io/">
 <link rel="alternate" hreflang="en" href="https://docxrouter.github.io/en/">
+<link rel="alternate" hreflang="ja" href="https://docxrouter.github.io/ja/">
+<link rel="alternate" hreflang="ko" href="https://docxrouter.github.io/ko/">
 <link rel="alternate" hreflang="x-default" href="https://docxrouter.github.io/">
 <link rel="canonical" href="https://docxrouter.github.io/">
 
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:site_name" content="DocXRouter">
 <meta property="og:title" content="DocXRouter — 统一的文档智能解析平台">
 <meta property="og:description" content="同一份请求体、同一套返回结构。切换模型只需改一个字段，对比结果只需一次调用。">
@@ -66,7 +83,12 @@
     </nav>
 
     <div class="header-actions">
-      <a class="lang-switch" href="en/" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
+    <div class="lang-switch" role="group" aria-label="Language / 言語 / 언어">
+      <a href="./" hreflang="zh-Hans" lang="zh-CN" aria-current="page" aria-label="ZH — 中文">ZH</a>
+      <a href="en/" hreflang="en" lang="en" aria-label="EN — English">EN</a>
+      <a href="ja/" hreflang="ja" lang="ja" aria-label="JA — 日本語">JA</a>
+      <a href="ko/" hreflang="ko" lang="ko" aria-label="KO — 한국어">KO</a>
+    </div>
       <a class="btn btn-primary btn-sm" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
         在线体验
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
@@ -98,7 +120,12 @@
       <a href="#architecture">路由架构</a>
     </nav>
     <div class="drawer-foot">
-      <a class="lang-switch" href="en/" hreflang="en" lang="en" aria-label="Switch to English" style="width:100%; justify-content:center; margin-bottom:10px;">EN</a>
+    <div class="lang-switch drawer-langs" role="group" aria-label="Language / 言語 / 언어">
+      <a href="./" hreflang="zh-Hans" lang="zh-CN" aria-current="page" aria-label="中文 / ZH 版">中文</a>
+      <a href="en/" hreflang="en" lang="en" aria-label="English / EN 版">English</a>
+      <a href="ja/" hreflang="ja" lang="ja" aria-label="日本語 / JA 版">日本語</a>
+      <a href="ko/" hreflang="ko" lang="ko" aria-label="한국어 / KO 版">한국어</a>
+    </div>
       <a class="btn btn-primary" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener" data-drawer-close>
         进入解析台
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>

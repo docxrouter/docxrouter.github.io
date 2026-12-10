@@ -92,10 +92,21 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* 英文版：展示标题改用西文衬线栈（宋体子集只含汉字，不含拉丁字形） */
+/* 非中文版：宋体子集只含汉字，展示标题改用各自语言的衬线栈 */
 html[lang="en"] {
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
     "Times New Roman", "Noto Serif", serif;
+}
+html[lang="ja"] {
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP",
+    "MS PMincho", serif;
+  --sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans JP",
+    "Microsoft YaHei", sans-serif;
+}
+html[lang="ko"] {
+  --serif: "Nanum Myeongjo", Batang, "Noto Serif CJK KR", "Malgun Gothic", serif;
+  --sans: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Microsoft YaHei", sans-serif;
 }
 
 *,
@@ -497,27 +508,55 @@ pre {
   height: 17px;
 }
 
-/* 语言切换 */
+/* 语言切换：四语紧凑分段控件 */
 .lang-switch {
   display: inline-flex;
   align-items: center;
   height: 26px;
-  padding: 0 9px;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
+  overflow: hidden;
+  flex: none;
+}
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 7px;
+  border-right: 1px solid var(--rule);
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   color: var(--ink-3);
   transition:
     color 0.16s ease,
-    border-color 0.16s ease,
     background-color 0.16s ease;
 }
-.lang-switch:hover {
+.lang-switch a:last-child {
+  border-right: 0;
+}
+.lang-switch a:hover {
   color: var(--seal);
-  border-color: var(--seal);
   background: var(--seal-soft);
+}
+.lang-switch a[aria-current="page"] {
+  color: var(--seal);
+  background: var(--seal-soft);
+  font-weight: 500;
+}
+.lang-switch.drawer-langs {
+  height: auto;
+  width: 100%;
+  margin-bottom: 10px;
+  border-radius: 2px;
+}
+.lang-switch.drawer-langs a {
+  flex: 1;
+  justify-content: center;
+  height: 36px;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 /* 移动端抽屉 */

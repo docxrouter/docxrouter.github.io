@@ -1,6 +1,7 @@
 /**
  * 构建站点字体子集（无需构建步骤，产物直接提交）：
  *  1. 扫描 index.html / 404.html / en/index.html 中实际出现的字符，对 Noto Serif SC 做子集化；
+ *     日/韩页不预载也不使用宋体子集（各自走系统衬线栈），因此不纳入扫描，避免子集膨胀；
  *  2. 复制 IBM Plex Sans / Mono 的 latin 子集。
  * 字体源与 subset-font 复用同级 docxrouter 项目的 node_modules。
  *

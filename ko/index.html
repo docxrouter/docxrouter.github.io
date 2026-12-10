@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="ko" class="no-js">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.remove("no-js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocXRouter — 통합 문서 인텔리전스 플랫폼</title>
+<meta name="description" content="통합 문서 인텔리전스 플랫폼. PaddleOCR-VL, MiniCPM-OCR, GLM-OCR을 단일 parse 엔드포인트로 통합하여, 복잡한 스캔과 사진을 검색 가능하고 재사용 가능한 구조화 콘텐츠로 변환합니다.">
+<meta name="keywords" content="문서 파싱, OCR, PaddleOCR-VL, MiniCPM-OCR, GLM-OCR, 레이아웃 분석, 표 인식, 수식 인식">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="alternate" hreflang="zh-Hans" href="https://docxrouter.github.io/">
+<link rel="alternate" hreflang="en" href="https://docxrouter.github.io/en/">
+<link rel="alternate" hreflang="ja" href="https://docxrouter.github.io/ja/">
+<link rel="alternate" hreflang="ko" href="https://docxrouter.github.io/ko/">
+<link rel="alternate" hreflang="x-default" href="https://docxrouter.github.io/">
+<link rel="canonical" href="https://docxrouter.github.io/ko/">
+<link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg">
+<link rel="apple-touch-icon" href="../assets/img/logo.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:site_name" content="DocXRouter">
+<meta property="og:title" content="DocXRouter — 통합 문서 인텔리전스 플랫폼">
+<meta property="og:description" content="요청 본문은 하나, 응답 스키마도 하나. 모델 전환은 필드 하나만 바꾸면 되고, 결과 비교도 한 번의 호출로 가능합니다.">
+<meta property="og:url" content="https://docxrouter.github.io/ko/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DocXRouter — 통합 문서 인텔리전스 플랫폼">
+<meta name="twitter:description" content="통합 문서 인텔리전스 플랫폼 — 주류 문서 파싱 모델을 필요에 따라 전환.">
+
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DocXRouter",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web, Docker",
+  "description": "PaddleOCR-VL, MiniCPM-OCR, GLM-OCR을 단일 parse 엔드포인트로 통합한 문서 인텔리전스 플랫폼.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+</head>
+
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<a class="sr-only" href="#main">본문 바로가기</a>
+
+<header class="site-header" data-header>
+  <div class="shell header-inner">
+    <a class="brand" href="../" aria-label="DocXRouter 홈">
+      <img src="../assets/img/logo.svg" alt="" width="32" height="32">
+      <span class="brand-name">
+        <b>DocXRouter</b>
+        <span>doc parsing router</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#api">통합 API</a>
+      <a href="#models">모델 매트릭스</a>
+      <a href="#elements">고난도 요소</a>
+      <a href="#scenarios">활용 시나리오</a>
+      <a href="#architecture">라우팅</a>
+    </nav>
+
+    <div class="header-actions">
+    <div class="lang-switch" role="group" aria-label="Language / 言語 / 언어">
+      <a href="../" hreflang="zh-Hans" lang="zh-CN" aria-label="ZH — 中文">ZH</a>
+      <a href="../en/" hreflang="en" lang="en" aria-label="EN — English">EN</a>
+      <a href="../ja/" hreflang="ja" lang="ja" aria-label="JA — 日本語">JA</a>
+      <a href="../ko/" hreflang="ko" lang="ko" aria-current="page" aria-label="KO — 한국어">KO</a>
+    </div>
+      <a class="btn btn-primary btn-sm" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+        데모 사용하기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+      <button class="menu-btn" type="button" data-drawer-open aria-label="메뉴 열기" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" data-drawer data-open="false">
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="사이트 메뉴">
+    <div class="drawer-head">
+      <span class="brand">
+        <img src="../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name"><b>DocXRouter</b><span>doc parsing router</span></span>
+      </span>
+      <button class="menu-btn" type="button" data-drawer-close aria-label="메뉴 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="모바일 메뉴">
+      <a href="#api">통합 API</a>
+      <a href="#models">모델 매트릭스</a>
+      <a href="#elements">고난도 요소</a>
+      <a href="#scenarios">활용 시나리오</a>
+      <a href="#architecture">라우팅</a>
+    </nav>
+    <div class="drawer-foot">
+    <div class="lang-switch drawer-langs" role="group" aria-label="Language / 言語 / 언어">
+      <a href="../" hreflang="zh-Hans" lang="zh-CN" aria-label="中文 / ZH 版">中文</a>
+      <a href="../en/" hreflang="en" lang="en" aria-label="English / EN 版">English</a>
+      <a href="../ja/" hreflang="ja" lang="ja" aria-label="日本語 / JA 版">日本語</a>
+      <a href="../ko/" hreflang="ko" lang="ko" aria-current="page" aria-label="한국어 / KO 版">한국어</a>
+    </div>
+      <a class="btn btn-primary" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener" data-drawer-close>
+        콘솔 열기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ==================================================================
+       Hero
+       ================================================================== -->
+  <section class="hero">
+    <div class="blueprint hero-bg" aria-hidden="true"></div>
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <div class="hero-tag eyebrow rise">
+          <span class="brandmark">DocXRouter</span>
+          <span class="dash" aria-hidden="true"></span>
+          <span>지능형 문서 파싱</span>
+        </div>
+        <h1 class="display-xl rise" style="animation-delay:60ms"><span>통합된</span><span>문서 인텔리전스 플랫폼</span></h1>
+        <p class="lede rise" style="animation-delay:120ms">
+          PaddleOCR-VL, MiniCPM-OCR, GLM-OCR을 단일 parse 엔드포인트로 통합했습니다. 요청 본문과 응답 스키마는 공통이며,
+          모델 전환은 필드 하나만 바꾸면 되고 결과 비교도 한 번의 호출로 가능합니다.
+        </p>
+        <div class="hero-actions rise" style="animation-delay:180ms">
+          <a class="btn btn-primary btn-lg" href="#api">
+            API 예제 보기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+            데모 사용하기
+          </a>
+        </div>
+        <dl class="hero-stats rise" style="animation-delay:240ms">
+          <div>
+            <dt>연결된 모델</dt>
+            <dd>4</dd>
+          </div>
+          <div>
+            <dt>지원 시나리오</dt>
+            <dd>8종</dd>
+          </div>
+          <div>
+            <dt>통합 엔드포인트</dt>
+            <dd class="mono">/v1/parse</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rise" style="animation-delay:120ms">
+        <div class="console frame-corners">
+          <div class="console-bar">
+            <span class="endpoint"><span class="verb">POST</span><span>/v1/parse</span></span>
+            <span class="model-line">model=<b data-console-model>paddleocr-vl-1.8</b></span>
+          </div>
+
+          <div class="chips" role="group" aria-label="모델 전환">
+            <button class="chip" type="button" data-model="paddleocr-vl-1.8" aria-pressed="true">VL-1.8</button>
+            <button class="chip" type="button" data-model="paddleocr-vl" aria-pressed="false">VL-1.6</button>
+            <button class="chip" type="button" data-model="minicpm-ocr" aria-pressed="false">MiniCPM</button>
+            <button class="chip" type="button" data-model="glm-ocr" aria-pressed="false">GLM-OCR</button>
+          </div>
+
+          <div class="console-body">
+            <div class="console-scan">
+              <div class="scan-beam" aria-hidden="true"></div>
+              <div class="doc-frame" role="img" aria-label="스캔 미리보기: 2단 구성 논문 첫 페이지로, 번호가 붙은 수식과 3선 표가 포함되어 있습니다.">
+                <div class="doc-sheet" style="font-size:3.05cqw; padding:2em 2.2em;">
+                  <div class="doc-content">
+                    <div class="doc-header"><span>컴퓨터 응용 저널</span><span>2026년 11월 · 제49권 · 제11호</span></div>
+                    <div class="doc-title">장문 문서의 레이아웃 분석을 위한 희소 어텐션</div>
+                    <div class="doc-authors">임지위안, 저우위안, 천모바이 (칭화대학교 컴퓨터공학과)</div>
+                    <div class="doc-heading">요약</div>
+                    <p class="doc-text">고해상도 문서 이미지에 대한 전역 셀프 어텐션은 페이지 면적의 제곱에 비례해 계산량이 증가합니다. 본 논문에서는 레이아웃 사전 지식을 활용한 희소 어텐션 기법을 제안합니다. 경량 검출기가 텍스트 줄, 표, 수식 영역을 먼저 찾아내고, 어텐션은 해당 영역 내부와 영역 간에만 계산합니다.</p>
+                    <p class="doc-text" data-indent="true">실험 결과, 인식 정확도를 유지하면서 시각 토큰 수를 기준선의 1/8로 압축할 수 있었습니다.</p>
+                    <div class="doc-formula">
+                      <span class="math">
+                        <span>Attention</span><span class="op">(</span>Q<span class="op">,</span>K<span class="op">,</span>V<span class="op">)</span><span class="op">=</span><span>softmax</span>
+                        <span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span>
+                        <span>V</span>
+                      </span>
+                      <span class="label">(1)</span>
+                    </div>
+                    <div class="doc-heading">2 실험</div>
+                    <table class="doc-table doc-table-three-line">
+                      <caption class="doc-caption">표 1 문서 파싱 벤치마크에서 어텐션 기법 비교</caption>
+                      <thead>
+                        <tr><th>기법</th><th>파라미터</th><th>Layout F1</th><th>최대 메모리</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>전체 어텐션</td><td>0.9B</td><td>91.2</td><td>18.4 GB</td></tr>
+                        <tr><td>윈도우 어텐션</td><td>0.9B</td><td>89.7</td><td>9.6 GB</td></tr>
+                        <tr><td>제안 기법</td><td>0.9B</td><td>91.0</td><td>5.2 GB</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="console-md">
+              <div class="console-md-head">
+                <span class="eyebrow">통합 출력 · markdown</span>
+                <span class="size"><span data-console-size>0.9B</span> · v<span data-console-ver>1.8</span></span>
+              </div>
+              <div class="md-clip">
+                <div class="md" aria-hidden="true">
+                  <p class="md-doc-title">장문 문서의 레이아웃 분석을 위한 희소 어텐션</p>
+                  <p class="md-doc-head">요약</p>
+                  <p>고해상도 문서 이미지에 대한 전역 셀프 어텐션은 페이지 면적의 제곱에 비례해 계산량이 증가합니다. 본 논문에서는 레이아웃 사전 지식을 활용한 희소 어텐션 기법을 제안합니다……</p>
+                  <p class="md-formula">
+                    <span class="math">
+                      <span>Attention</span><span class="op">(</span>Q<span class="op">,</span>K<span class="op">,</span>V<span class="op">)</span><span class="op">=</span><span>softmax</span>
+                      <span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span>
+                      <span>V</span>
+                    </span>
+                    <span class="label">(1)</span>
+                  </p>
+                  <table>
+                    <thead><tr><th>기법</th><th>Layout F1</th><th>최대 메모리</th></tr></thead>
+                    <tbody>
+                      <tr><td>전체 어텐션</td><td>91.2</td><td>18.4 GB</td></tr>
+                      <tr><td>윈도우 어텐션</td><td>89.7</td><td>9.6 GB</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="console-md-foot">
+                <span>요소 24</span>
+                <span>표 1</span>
+                <span>수식 1</span>
+                <span class="strong">응답 스키마는 모델에 의존하지 않습니다</span>
+              </div>
+              <p class="eyebrow" style="margin-top:10px; font-size:9.5px;" data-console-note>3선 표 · 번호가 붙은 수식 · 2단 레이아웃</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 01 통합 API
+       ================================================================== -->
+  <section class="section" id="api">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 01</span><span class="dash" aria-hidden="true"></span><span>통합 API</span></div>
+        <h2 class="display-lg">세 가지 모델, 하나의 요청 본문</h2>
+        <p>모델별 SDK, 프롬프트, 응답 스키마를 관리할 필요가 없습니다. 한 번 연동한 뒤에는 필드 하나만 바꾸면 모델을 전환할 수 있습니다.</p>
+      </div>
+
+      <div class="api-grid reveal">
+        <div class="code-panel">
+          <div class="code-head">
+            <div class="tabs" role="tablist" aria-label="요청 예제 언어">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-lang="curl">cURL</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-lang="ts">TypeScript</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-lang="python">Python</button>
+            </div>
+            <button class="copy-btn" type="button" data-copy aria-label="요청 예제 복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span data-copy-label>복사</span>
+            </button>
+          </div>
+
+          <div class="code-models" role="group" aria-label="요청의 model 필드">
+            <span class="label">model</span>
+            <button class="chip" type="button" data-model="paddleocr-vl-1.8" aria-pressed="true">paddleocr-vl-1.8</button>
+            <button class="chip" type="button" data-model="paddleocr-vl" aria-pressed="false">paddleocr-vl</button>
+            <button class="chip" type="button" data-model="minicpm-ocr" aria-pressed="false">minicpm-ocr</button>
+            <button class="chip" type="button" data-model="glm-ocr" aria-pressed="false">glm-ocr</button>
+          </div>
+
+<pre class="code" data-pane="curl"><code><span class="cmt"># BASE=https://beeocr.com/docxrouter</span>
+curl -X POST <span class="str">"$BASE/api/v1/parse"</span> \
+  -H <span class="str">"Authorization: Bearer $API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -H <span class="str">"Idempotency-Key: $IDEMPOTENCY_KEY"</span> \
+  -d '{
+    <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+    <span class="key">"content"</span>: [
+      {<span class="key">"type"</span>: <span class="str">"text"</span>,
+       <span class="key">"text"</span>: <span class="str">"Extract all content from this document, preserving layout"</span>},
+      {<span class="key">"type"</span>: <span class="str">"image"</span>,
+       <span class="key">"source"</span>: {<span class="key">"type"</span>: <span class="str">"url"</span>,
+                  <span class="key">"url"</span>: <span class="str">"https://example.com/report.png"</span>}}
+    ],
+    <span class="key">"options"</span>: {
+      <span class="key">"output_format"</span>: <span class="str">"markdown"</span>,
+      <span class="key">"include_bounding_boxes"</span>: <span class="kw">true</span>,
+      <span class="key">"include_images"</span>: <span class="kw">true</span>
+    }
+  }'
+</code></pre>
+
+<pre class="code" data-pane="ts" hidden><code><span class="kw">const</span> BASE = <span class="str">"https://beeocr.com/docxrouter/api/v1"</span>;
+
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">`${BASE}/parse`</span>, {
+  method: <span class="str">"POST"</span>,
+  headers: {
+    <span class="str">"Authorization"</span>: <span class="str">`Bearer ${API_KEY}`</span>,
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+    <span class="str">"Idempotency-Key"</span>: idempotencyKey,
+  },
+  body: JSON.stringify({
+    model: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+    content: [
+      {
+        type: <span class="str">"text"</span>,
+        text: <span class="str">"Extract all content from this document, preserving layout"</span>,
+      },
+      {
+        type: <span class="str">"image"</span>,
+        source: { type: <span class="str">"url"</span>, url: imageUrl },
+      },
+    ],
+    options: {
+      output_format: <span class="str">"markdown"</span>,
+      include_bounding_boxes: <span class="kw">true</span>,
+      include_images: <span class="kw">true</span>,
+    },
+  }),
+});
+
+<span class="kw">const</span> result = <span class="kw">await</span> response.json();
+console.log(result.content);         <span class="cmt">// Markdown joined across page projections</span>
+console.log(result.pages[<span class="num">0</span>].blocks);  <span class="cmt">// The structural master data</span>
+console.log(result.assets);          <span class="cmt">// Asset references (images etc.)</span>
+</code></pre>
+
+<pre class="code" data-pane="python" hidden><code><span class="kw">import</span> requests
+
+BASE = <span class="str">"https://beeocr.com/docxrouter/api/v1"</span>
+
+response = requests.post(
+    <span class="str">f"{BASE}/parse"</span>,
+    headers={<span class="str">"Authorization"</span>: <span class="str">f"Bearer {API_KEY}"</span>},
+    json={
+        <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+        <span class="key">"content"</span>: [
+            {
+                <span class="key">"type"</span>: <span class="str">"text"</span>,
+                <span class="key">"text"</span>: <span class="str">"Extract all content from this document, preserving layout"</span>,
+            },
+            {
+                <span class="key">"type"</span>: <span class="str">"image"</span>,
+                <span class="key">"source"</span>: {<span class="key">"type"</span>: <span class="str">"url"</span>, <span class="key">"url"</span>: image_url},
+            },
+        ],
+        <span class="key">"options"</span>: {
+            <span class="key">"output_format"</span>: <span class="str">"markdown"</span>,
+            <span class="key">"include_bounding_boxes"</span>: <span class="kw">True</span>,
+            <span class="key">"include_images"</span>: <span class="kw">True</span>,
+        },
+    },
+)
+
+result = response.json()
+print(result[<span class="str">"content"</span>])          <span class="cmt"># page projection</span>
+print(result[<span class="str">"pages"</span>][<span class="num">0</span>][<span class="str">"blocks"</span>])   <span class="cmt"># structural master data</span>
+</code></pre>
+          <p class="code-foot">동기 엔드포인트의 기본 제한 시간은 120초입니다. 긴 문서에는 비동기 태스크 엔드포인트를 사용하세요. 응답 스키마는 동일합니다.</p>
+        </div>
+
+        <div class="res-panel">
+          <div class="res-head">
+            <span class="eyebrow">응답 · unified-parse/v2</span>
+            <span class="mime">application/json</span>
+          </div>
+<pre class="res"><code>{
+  <span class="key">"id"</span>: <span class="str">"ocr-a27f289af006"</span>,
+  <span class="key">"object"</span>: <span class="str">"parse.result"</span>,
+  <span class="key">"schema"</span>: <span class="str">"unified-parse/v2"</span>,
+  <span class="key">"model"</span>: <span class="str">"<span data-snippet-model>paddleocr-vl-1.8</span>"</span>,
+  <span class="key">"finish_reason"</span>: <span class="str">"stop"</span>,
+  <span class="key">"complete"</span>: <span class="bool">true</span>,
+  <span class="key">"pages"</span>: [{
+    <span class="key">"index"</span>: <span class="num">0</span>,
+    <span class="key">"number"</span>: <span class="num">1</span>,
+    <span class="key">"size"</span>: { <span class="key">"width"</span>: <span class="num">1191</span>, <span class="key">"height"</span>: <span class="num">1684</span>,
+              <span class="key">"unit"</span>: <span class="str">"px"</span> },
+    <span class="key">"markdown"</span>: <span class="str">"# Q3 business results\n\nDuring the period…"</span>,
+    <span class="key">"blocks"</span>: [
+      { <span class="key">"id"</span>: <span class="str">"p0-b0"</span>, <span class="key">"type"</span>: <span class="str">"title"</span>,
+        <span class="key">"bbox"</span>: [<span class="num">110</span>, <span class="num">21</span>, <span class="num">1162</span>, <span class="num">75</span>],
+        <span class="key">"reading_order"</span>: <span class="num">0</span>,
+        <span class="key">"content"</span>: { <span class="key">"text"</span>: <span class="str">"Q3 business results"</span> } },
+      { <span class="key">"id"</span>: <span class="str">"p0-b1"</span>, <span class="key">"type"</span>: <span class="str">"table"</span>,
+        <span class="key">"bbox"</span>: [<span class="num">110</span>, <span class="num">118</span>, <span class="num">880</span>, <span class="num">380</span>],
+        <span class="key">"reading_order"</span>: <span class="num">1</span>,
+        <span class="key">"content"</span>: { <span class="key">"html"</span>: <span class="str">"&lt;table&gt;…&lt;/table&gt;"</span> },
+        <span class="key">"asset_ids"</span>: [] }
+    ]
+  }],
+  <span class="key">"assets"</span>: [],
+  <span class="key">"content"</span>: <span class="str">"# Q3 business results\n\nDuring the period…"</span>,
+  <span class="key">"usage"</span>: {
+    <span class="key">"prompt_tokens"</span>: <span class="num">1024</span>,
+    <span class="key">"completion_tokens"</span>: <span class="num">2048</span>,
+    <span class="key">"pages_processed"</span>: <span class="num">1</span>
+  },
+  <span class="key">"billing"</span>: {
+    <span class="key">"billable"</span>: <span class="bool">true</span>, <span class="key">"units"</span>: <span class="num">1</span>, <span class="key">"unit"</span>: <span class="str">"document"</span>
+  },
+  <span class="key">"warnings"</span>: []
+}
+</code></pre>
+        </div>
+      </div>
+
+      <div class="async-strip reveal">
+        <div class="async-step">
+          <div class="step-no">01 · 제출</div>
+          <div class="step-cmd">POST /v1/async/parse</div>
+          <p class="step-note">Idempotency-Key가 필요하며, 202와 job_id가 반환됩니다. 큰 파일은 먼저 file_id로 업로드한 뒤 참조하세요.</p>
+        </div>
+        <div class="async-step">
+          <div class="step-no">02 · 폴링</div>
+          <div class="step-cmd">GET /v1/async/parse/{job_id}</div>
+          <p class="step-note">Retry-After 헤더에 따라 백오프합니다. queued / running / succeeded / failed / cancelled 다섯 상태로 수렴합니다.</p>
+        </div>
+        <div class="async-step">
+          <div class="step-no">03 · 가져오기</div>
+          <div class="step-cmd">GET /v1/async/parse/{job_id}/result</div>
+          <p class="step-note">succeeded이고 결과가 준비된 경우에만 200을 반환합니다. 스키마는 동기 unified-parse/v2와 동일합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 02 모델 매트릭스
+       ================================================================== -->
+  <section class="section" id="models">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 02</span><span class="dash" aria-hidden="true"></span><span>모델 매트릭스</span></div>
+        <h2 class="display-lg">필요에 따라 선택 — 재연동 불필요</h2>
+        <p>각 모델에는 강점이 있습니다. 수식과 3선 표가 안정적인 모델, 필기체와 도장에 강한 모델, 여러 페이지의 밀도 높은 레이아웃에 적합한 모델이 있습니다. 필드 하나만 바꾸면 전환됩니다.</p>
+      </div>
+
+      <div class="grid-lines cols-2 cols-4 reveal">
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">PaddleOCR-VL<span class="new">신규</span></h3>
+            <span class="ver">v1.8</span>
+          </div>
+          <p class="vendor">Baidu · PaddleOCR</p>
+          <p class="summary">사진 촬영으로 왜곡된 페이지와 희소 문자에 맞춰 종단간 최적화. PP-DocLayoutV4가 사각형 좌표를 직접 회귀하여 레이아웃 연쇄 오류를 원천적으로 줄입니다. OmniDocBench v1.6 종합 점수 97.44.</p>
+          <dl class="facts">
+            <div><dt>모델 크기</dt><dd>0.9B</dd></div>
+            <div><dt>인식 언어</dt><dd>109</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">PaddleOCR-VL</h3>
+            <span class="ver">v1.6</span>
+          </div>
+          <p class="vendor">Baidu · PaddleOCR</p>
+          <p class="summary">성숙하고 안정적인 범용 선택지. 0.9B로 텍스트, 수식, 표, 차트, 도장을 지원하며 OmniDocBench v1.6에서 96.33을 기록했습니다. 고전 문헌과 희소 문자 인식이 뚜렷하게 개선되었습니다.</p>
+          <dl class="facts">
+            <div><dt>모델 크기</dt><dd>0.9B</dd></div>
+            <div><dt>인식 언어</dt><dd>109</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">MiniCPM-OCR</h3>
+            <span class="ver">v1.0</span>
+          </div>
+          <p class="vendor">OpenBMB · ModelBest</p>
+          <p class="summary">스캔, 사진, 휘어진 페이지, 기울어진 페이지, 재촬영 페이지를 위해 설계. Real5-OmniDocBench 93.68. 함께 제공되는 Jev 판별 모델이 결과에 보정된 신뢰도를 제공합니다.</p>
+          <dl class="facts">
+            <div><dt>모델 크기</dt><dd>1.3B</dd></div>
+            <div><dt>인식 언어</dt><dd>ZH, EN</dd></div>
+          </dl>
+        </article>
+
+        <article class="model-card">
+          <div class="top">
+            <h3 class="display-sm">GLM-OCR</h3>
+            <span class="ver">v1.0</span>
+          </div>
+          <p class="vendor">Zhipu AI</p>
+          <p class="summary">경량 전문 모델. 0.9B로 OmniDocBench V1.5 최고 점수(94.62)를 기록. 필기체, 표, 도장이 찍힌 영수증에 안정적이며, 멀티 토큰 예측으로 처리량을 약 50% 높였습니다.</p>
+          <dl class="facts">
+            <div><dt>모델 크기</dt><dd>0.9B</dd></div>
+            <div><dt>인식 언어</dt><dd>8</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="matrix-wrap reveal">
+        <table class="matrix">
+          <caption class="sr-only">모델별 8가지 인식 기능 지원 수준</caption>
+          <thead>
+            <tr>
+              <th scope="col">기능 <span class="sub">기능</span></th>
+              <th scope="col">PaddleOCR-VL-1.8<span class="sub">0.9B</span></th>
+              <th scope="col">PaddleOCR-VL-1.6<span class="sub">0.9B</span></th>
+              <th scope="col">MiniCPM-OCR<span class="sub">1.3B</span></th>
+              <th scope="col">GLM-OCR<span class="sub">0.9B</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">레이아웃 검출<span class="hint">영역 위치 지정, 읽기 순서</span></th>
+              <td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td></tr>
+            <tr><th scope="row">텍스트 인식<span class="hint">본문, 제목, 다국어</span></th>
+              <td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td></tr>
+            <tr><th scope="row">표 인식<span class="hint">행·열 병합, 테두리 없음</span></th>
+              <td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td></tr>
+            <tr><th scope="row">수식 인식<span class="hint">LaTeX 출력</span></th>
+              <td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td></tr>
+            <tr><th scope="row">차트 분석<span class="hint">막대, 선, 원형</span></th>
+              <td><span class="mark mark-2">특화</span></td><td><span class="mark mark-2">특화</span></td><td><span class="mark mark-1">지원</span></td><td><span class="mark mark-0">미공개</span></td></tr>
+            <tr><th scope="row">필기체 인식<span class="hint">노트, 주석, 서명</span></th>
+              <td><span class="mark mark-1">지원</span></td><td><span class="mark mark-1">지원</span></td><td><span class="mark mark-0">미공개</span></td><td><span class="mark mark-2">특화</span></td></tr>
+            <tr><th scope="row">화학식<span class="hint">위·아래 첨자가 있는 식</span></th>
+              <td><span class="mark mark-0">미공개</span></td><td><span class="mark mark-0">미공개</span></td><td><span class="mark mark-0">미공개</span></td><td><span class="mark mark-0">미공개</span></td></tr>
+            <tr><th scope="row">체크박스 인식<span class="hint">선택 상태와 컨트롤</span></th>
+              <td><span class="mark mark-1">지원</span></td><td><span class="mark mark-1">지원</span></td><td><span class="mark mark-0">미공개</span></td><td><span class="mark mark-0">미공개</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="matrix-hint">← 가로로 스크롤하여 4개 모델 모두 보기 →</p>
+      <div class="matrix-legend reveal">
+        <span><span class="mark mark-2">특화</span> 공식 명시 및 핵심 강점</span>
+        <span><span class="mark mark-1">지원</span> 지원하지만 별도 지표 없음</span>
+        <span><span class="mark mark-0">미공개</span> 공개되지 않았거나 미지원</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 03 고난도 요소
+       ================================================================== -->
+  <section class="section" id="elements">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 03</span><span class="dash" aria-hidden="true"></span><span>고난도 요소</span></div>
+        <h2 class="display-lg">표, 수식, 화학반응식 &amp; 차트</h2>
+        <p>이 요소들은 문서를 실제로 '읽을 수 있는지'를 결정합니다. DocXRouter는 편집할 수 없는 텍스트 덩어리가 아닌 검색 가능하고 재사용 가능한 구조로 변환합니다.</p>
+      </div>
+
+      <div class="grid-lines cols-2 reveal">
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">복잡한 표</h3><span class="eyebrow">원본 → 구조</span></div>
+          <p class="note">머리글, 단위, 병합 의미를 구조화된 표로 유지하여 바로 가져올 수 있습니다.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.4em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-caption" style="text-align:left;">표 2 분기별 경영 지표</div>
+                <table class="doc-table doc-table-three-line">
+                  <thead><tr><th>분기</th><th>매출 (억 위안)</th><th>전년 대비</th><th>매출총이익률</th></tr></thead>
+                  <tbody>
+                    <tr><td>26Q1</td><td>14.9</td><td>+12.1%</td><td>40.8%</td></tr>
+                    <tr><td>26Q2</td><td>17.1</td><td>+18.6%</td><td>41.0%</td></tr>
+                    <tr><td>26Q3</td><td>18.6</td><td>+21.4%</td><td>41.2%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.html</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+            <table class="table-out">
+              <thead><tr><th>분기</th><th>매출 (억 위안)</th><th>전년 대비</th><th>매출총이익률</th></tr></thead>
+              <tbody>
+                <tr><td>26Q1</td><td>14.9</td><td>+12.1%</td><td>40.8%</td></tr>
+                <tr><td>26Q2</td><td>17.1</td><td>+18.6%</td><td>41.0%</td></tr>
+                <tr><td>26Q3</td><td>18.6</td><td>+21.4%</td><td>41.2%</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">셀 텍스트가 정규화되어 천 단위 구분자, 퍼센트 기호, 괄호 안 음수 표기가 원래 규칙을 유지합니다.</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">수식</h3><span class="eyebrow">원본 → 구조</span></div>
+          <p class="note">여러 줄의 식, 분수, 적분이 LaTeX로 변환되어 어떤 편집기에서도 재현할 수 있습니다.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.8em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-formula">
+                  <span class="math">
+                    <span class="int">∫</span><span class="lim"><span>∞</span><span>0</span></span>
+                    <span>e<sup>−x<sup>2</sup></sup></span><span class="op">d</span><span>x</span>
+                    <span class="op">=</span>
+                    <span class="frac"><span class="num">√π</span><span class="den">2</span></span>
+                  </span>
+                  <span class="label">(3)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.latex</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+<pre><code>$$
+\int_{0}^{\infty} e^{-x^{2}}\,\mathrm{d}x
+  = \frac{\sqrt{\pi}}{2}
+$$</code></pre>
+            <p class="hint">위·아래 첨자 단계와 이스케이프가 유지되며, 번호 (3)는 별도 라벨 필드가 됩니다.</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">화학반응식</h3><span class="eyebrow">원본 → 구조</span></div>
+          <p class="note">반응 조건과 기체·침전 기호를 잃지 않으며 위·아래 첨자 단계도 유지됩니다.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:2em 1.6em;">
+              <div class="doc-content">
+                <div class="rxn">
+                  <span>2KMnO<sub>4</sub></span>
+                  <span class="rxn-arrow"><b>△</b><i></i></span>
+                  <span>K<sub>2</sub>MnO<sub>4</sub> + MnO<sub>2</sub> + O<sub>2</sub>↑</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → blocks[].content.text</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+<pre><code>{
+  "reactants": "2KMnO₄",
+  "products": "K₂MnO₄ + MnO₂ + O₂↑",
+  "condition": "△"
+}</code></pre>
+            <p class="hint">조건과 기체 기호가 같은 레코드에 남아 반응 조건 기반 검색이 쉽습니다.</p>
+          </div>
+        </article>
+
+        <article class="hard-card">
+          <div class="head"><h3 class="display-sm">차트</h3><span class="eyebrow">원본 → 구조</span></div>
+          <p class="note">막대·선 그래프가 데이터 표로 변환되어 수치를 검증하고 인용할 수 있습니다.</p>
+          <div class="hard-src doc-frame">
+            <div class="doc-sheet" style="font-size:3.1cqw; padding:1.4em 1.6em;">
+              <div class="doc-content">
+                <div class="doc-caption" style="text-align:left;">그림 3 분기별 매출 (억 위안)</div>
+                <div class="bars" aria-hidden="true">
+                  <div class="bar"><b>14.9</b><i style="height:72%"></i></div>
+                  <div class="bar"><b>17.1</b><i style="height:83%"></i></div>
+                  <div class="bar"><b>18.6</b><i style="height:91%"></i></div>
+                </div>
+                <div class="bars-axis" aria-hidden="true"><span>26Q1</span><span>26Q2</span><span>26Q3</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hard-flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>parse → chart → data table</span><span class="dash" aria-hidden="true"></span></div>
+          <div class="hard-out">
+            <table class="table-out">
+              <thead><tr><th>분기</th><th>매출 (억 위안)</th></tr></thead>
+              <tbody>
+                <tr><td>26Q1</td><td>14.9</td></tr>
+                <tr><td>26Q2</td><td>17.1</td></tr>
+                <tr><td>26Q3</td><td>18.6</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">계열 이름, 단위, 범주 축이 유지되고 캡션도 다시 채워집니다.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 04 활용 시나리오
+       ================================================================== -->
+  <section class="section" id="scenarios">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 04</span><span class="dash" aria-hidden="true"></span><span>활용 시나리오</span></div>
+        <h2 class="display-lg">학술 논문부터 고문서까지</h2>
+        <p>어지러운 스캔과 사진 모두 동일한 구조화 콘텐츠로 변환됩니다. 8개 시나리오에 합성 샘플이 내장되어 API 키 없이 콘솔에서 실행할 수 있습니다.</p>
+      </div>
+
+      <div class="grid-lines cols-2 cols-4 reveal">
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl title"></div>
+                  <div class="tl w40 center" style="height:.34em"></div>
+                  <div class="tl tall w60"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w88"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-fig" style="height:2.2em"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w60"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">학술 문헌</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">논문, 프리프린트, 기술 보고서</p>
+          <ul class="tags"><li>수식</li><li>3선 표</li><li>2단 레이아웃</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-report" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w72" style="margin-left:0; border-left:.2em solid #1d4e9e; padding-left:.3em;"></div>
+                  <div class="tl w40" style="height:.34em"></div>
+                  <div class="sk-table">
+                    <b></b><b></b><b></b>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="sk-bars" style="height:2em"><i style="height:40%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:70%"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">조사·재무 보고서</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">상장기업 보고서, 산업 조사</p>
+          <ul class="tags"><li>밀도 높은 표</li><li>통계 차트</li><li>각주</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-news" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w88" style="margin-left:0; border-bottom:.14em solid #1a1914; padding-bottom:.2em;"></div>
+                  <div class="tl w40" style="height:.3em"></div>
+                  <div class="tl cols">
+                    <i><b></b><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b></i>
+                  </div>
+                  <div class="tl w72" style="margin-top:.5em"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">신문</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">밀도 높은 다단 텍스트, 복잡한 제목 계층</p>
+          <ul class="tags"><li>다단 구성</li><li>캡션</li><li>제호</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-exam" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl title"></div>
+                  <div class="tl tall w60"></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w88"></div>
+                  <div class="sk-options"><b></b><b></b><b></b><b></b></div>
+                  <div class="tl w95"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-fig" style="height:1.6em"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">시험 문제</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">학교 시험, 입시, 경시대회 문제</p>
+          <ul class="tags"><li>문제 지문</li><li>선택지</li><li>화학식</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-magazine" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w88" style="margin-left:0"></div>
+                  <div class="tl cols">
+                    <i><b></b><b></b><b></b><b></b></i>
+                    <i><b></b><b></b><b></b></i>
+                  </div>
+                  <div class="sk-quote">인용</div>
+                  <div class="tl w88"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">잡지</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">컬러 레이아웃, 텍스트와 이미지 혼재</p>
+          <ul class="tags"><li>혼합 미디어</li><li>인용 발췌</li><li>도판</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-notebook" style="font-size:3.5cqw; padding:1.4em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl w72 sk-hw"></div>
+                  <div class="tl w88 sk-hw"></div>
+                  <div class="tl w95 sk-hw"></div>
+                  <div class="tl w60 sk-hw"></div>
+                  <div class="sk-fig sk-hw" style="height:2em"></div>
+                  <div class="tl w80 sk-hw" style="width:80%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">필기 노트</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">수업 노트, 실험 기록</p>
+          <ul class="tags"><li>필기체</li><li>정정</li><li>스케치</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-aged" style="font-size:3.5cqw; padding:1.6em 1.5em;">
+                <div class="doc-content">
+                  <div class="sk-vert">民國二十六年契約</div>
+                  <div class="tl w60"></div>
+                  <div class="tl w72"></div>
+                  <div class="tl w88"></div>
+                  <div class="tl w60"></div>
+                  <div class="sk-stamp">契約</div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">고문서</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">고전 문헌, 기록물, 계약서</p>
+          <ul class="tags"><li>세로 쓰기</li><li>도장</li><li>희소 문자</li></ul>
+        </article>
+
+        <article class="scenario-card">
+          <div class="thumb" aria-hidden="true">
+            <div class="doc-frame">
+              <div class="doc-sheet doc-theme-report" style="font-size:3.5cqw; padding:1.4em 1.5em;">
+                <div class="doc-content">
+                  <div class="tl tall w60" style="margin-left:0"></div>
+                  <div class="tl w95"></div>
+                  <div class="sk-table" style="grid-template-columns:1.4fr 1fr;">
+                    <b></b><b></b>
+                    <span></span><span></span>
+                    <span></span><span></span>
+                  </div>
+                  <div class="tl w88"></div>
+                  <div class="tl w72"></div>
+                  <div class="sk-stamp" style="font-size:.9em">승인</div>
+                </div>
+              </div>
+            </div>
+            <div class="fade"></div>
+          </div>
+          <div class="title-row">
+            <h3 class="display-sm">영수증·양식</h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </div>
+          <p class="blurb">청구서, 계약서, 결재 양식</p>
+          <ul class="tags"><li>붉은 도장</li><li>양식</li><li>주요 항목</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       § 05 라우팅 아키텍처
+       ================================================================== -->
+  <section class="section" id="architecture">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="idx eyebrow"><span class="hash">§ 05</span><span class="dash" aria-hidden="true"></span><span>라우팅 아키텍처</span></div>
+        <h2 class="display-lg">요청을 넣고 구조를 얻다</h2>
+        <p>라우팅 계층이 검증, 모델 dispatch, 시간 초과 제어, 폴백을 담당합니다. 모델 간 차이는 어댑터 파일 하나에 격리되어 있어 모델을 추가해도 호출 코드는 변경되지 않습니다.</p>
+      </div>
+
+      <div class="arch reveal">
+        <div class="arch-card">
+          <div class="step eyebrow"><span class="no">01</span><span>요청</span></div>
+          <p class="api">POST /v1/parse</p>
+          <ul>
+            <li><b>model</b><span>모델 ID 또는 별칭. 전달할 엔진을 결정합니다</span></li>
+            <li><b>content</b><span>이미지/파일 문서 블록 하나. 텍스트 지시를 함께 넣을 수 있습니다</span></li>
+            <li><b>options</b><span>출력 형식, 좌표, 줄 단위, 이미지, 페이지 범위</span></li>
+            <li><b>response_schema</b><span>선택: 구조화 추출용 JSON Schema</span></li>
+            <li><b>stream</b><span>Accept: text/event-stream과 함께 true로 설정하면 SSE로 전환</span></li>
+          </ul>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+
+        <div class="arch-card routing">
+          <div class="step eyebrow"><span class="no">02</span><span>라우팅</span></div>
+          <p class="desc"><code>model</code>에 따라 해당 어댑터로 dispatch. 프롬프트, 파라미터 조정, 응답 구조는 동일합니다.</p>
+          <ul class="adapters">
+            <li><span>PaddleOCR-VL-1.8</span><span class="env">DOCXROUTER_PADDLEOCR_VL_1_8_*</span></li>
+            <li><span>PaddleOCR-VL-1.6</span><span class="env">DOCXROUTER_PADDLEOCR_VL_*</span></li>
+            <li><span>MiniCPM-OCR</span><span class="env">DOCXROUTER_MINICPM_OCR_*</span></li>
+            <li><span>GLM-OCR</span><span class="env">DOCXROUTER_GLM_OCR_*</span></li>
+          </ul>
+          <p class="arch-note">통합 parse 게이트웨이 · 동기 120초 제한 · 긴 문서는 비동기 태스크 엔드포인트 사용</p>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+
+        <div class="arch-card">
+          <div class="step eyebrow"><span class="no">03</span><span>응답</span></div>
+          <p class="api">UnifiedParseResult</p>
+          <ul>
+            <li><b>content</b><span>output_format에 따라 결합한 페이지 프로젝션</span></li>
+            <li><b>pages[]</b><span>페이지 번호, 크기, 프로젝션 텍스트, blocks[]</span></li>
+            <li><b>blocks[]</b><span>구조 마스터 데이터: type · bbox · content · asset_ids</span></li>
+            <li><b>assets[]</b><span>이미지 등 바이너리 리소스의 uri / base64</span></li>
+            <li><b>usage / billing</b><span>토큰, 페이지, 바이트 수와 청구 요약</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       CTA
+       ================================================================== -->
+  <section class="cta">
+    <div class="shell">
+      <div class="cta-box frame-corners reveal">
+        <p class="eyebrow">시작하기</p>
+        <h2 class="display-lg">스캔을 검색 가능하고 재사용 가능한 구조화 콘텐츠로</h2>
+        <p>콘솔에는 8개 시나리오의 합성 샘플 문서가 포함되어 있어 API 키 없이 전체 흐름을 실행할 수 있습니다. 모델 업스트림을 설정하면 동일한 엔드포인트에서 실제 파싱 결과가 반환됩니다.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">
+            콘솔 열기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="#api">API 예제 보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="../">
+        <img src="../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name"><b>DocXRouter</b><span>doc parsing router</span></span>
+      </a>
+      <p>통합 문서 인텔리전스 플랫폼. 요청 본문과 응답 스키마가 공통이며, 주류 파싱 모델을 필요에 따라 전환하고 비교할 수 있습니다.</p>
+      <p class="meta">모델 업스트림이 설정되지 않으면 콘솔은 데모 엔진으로 동작합니다.</p>
+    </div>
+
+    <div class="footer-cols">
+      <div>
+        <h3>제품</h3>
+        <ul>
+          <li><a href="#api">통합 API</a></li>
+          <li><a href="#models">모델 매트릭스</a></li>
+          <li><a href="#scenarios">활용 시나리오</a></li>
+          <li><a href="https://beeocr.com/docxrouter/" target="_blank" rel="noopener">라이브 콘솔</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>모델</h3>
+        <ul>
+          <li><a href="#models">PaddleOCR-VL-1.8</a></li>
+          <li><a href="#models">PaddleOCR-VL-1.6</a></li>
+          <li><a href="#models">MiniCPM-OCR</a></li>
+          <li><a href="#models">GLM-OCR</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>리소스</h3>
+        <ul>
+          <li><a href="https://github.com/docmore/docxrouter-land" target="_blank" rel="noopener">소스 저장소</a></li>
+          <li><a href="#architecture">라우팅 아키텍처</a></li>
+          <li><a href="#elements">고난도 요소</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="shell inner">
+      <span>© 2026 DocXRouter</span>
+      <span>정적 사이트 · GitHub Pages · 런타임 의존성 없음</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
