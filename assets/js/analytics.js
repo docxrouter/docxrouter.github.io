@@ -13,9 +13,8 @@
 (function () {
   "use strict";
 
-  // ↓↓↓ 把 Cloudflare 给出的 beacon token 粘到引号里 ↓↓↓
-  var TOKEN = "";
-  // ↑↑↑ 只改这一处 ↑↑↑
+  // Cloudflare Web Analytics beacon token（公开值，不是密钥）
+  var TOKEN = "8f782928760f4c7f91dfa6928a298d01";
 
   if (!TOKEN || TOKEN.indexOf("YOUR_") === 0) return;
 
@@ -29,8 +28,9 @@
     return;
   }
 
+  // 与 Cloudflare 官方 snippet 保持一致：type="module" + beacon.min.js
   var beacon = document.createElement("script");
-  beacon.defer = true;
+  beacon.type = "module";
   beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
   beacon.setAttribute("data-cf-beacon", JSON.stringify({ token: TOKEN }));
   document.head.appendChild(beacon);
